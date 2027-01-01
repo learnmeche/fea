@@ -56,9 +56,9 @@ input:is([data-n],[data-a],#th){background:linear-gradient(var(--soft),var(--sof
 .full :is(fieldset[data-n],#each,#pick,#nodes small,#amounts legend){display:none!important}.full :is(#key,#flag,#zoom,#nodes){zoom:var(--big,1)}.full #nope{font-size:calc(15px*var(--big,1))}
 .full #nodes{position:fixed;z-index:51;display:flex;gap:28px;align-items:start;margin:0;left:calc(var(--mid) - var(--w)/2);width:var(--w);bottom:calc(var(--low) + env(safe-area-inset-bottom));background:var(--bg);border-radius:8px}.full #nodes>fieldset{flex:1}.full #amounts{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:0 28px}.full .amount{margin:0}.full #nodes .amount div{font-size:15px;color:var(--ink)}
 .full #nodes.side{left:auto;right:8px;width:var(--w);top:8px;bottom:auto}.full #nodes.tall{flex-direction:column;align-items:stretch;gap:4px}.full .many .amount div{margin-right:0!important;font-size:13px!important}.full .many b span{display:none}.full .two .amount div{font-size:11.5px!important}.full .many #amounts{gap:0 20px}.full .side .amount{margin:3px 0}
-.full #key{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:auto;margin:0;padding:3px 8px;background:var(--bg);border-radius:8px;white-space:nowrap;pointer-events:none}.full #flag{top:44px;left:8px}.full #zoom{bottom:calc(4px + env(safe-area-inset-bottom))}
+.full #key{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:auto;margin:0;padding:3px 8px;background:var(--bg);border-radius:8px;white-space:nowrap;pointer-events:none}.full #flag{top:44px;left:8px;z-index:1}.full #zoom{bottom:calc(4px + env(safe-area-inset-bottom))}
 #what{display:none}.full #what{display:block;color:var(--ink);font-style:normal;font-weight:600;font-size:17px;line-height:18px;margin-right:4px}#what i{font-family:Georgia,serif}#what sub{line-height:0}
-.wide.full #key{left:8px;transform:none}#gl2,#plot2{display:none}.touring :is(#gl2,#plot2){display:block;position:absolute;left:0;top:0;pointer-events:none}.touring :is(#plot,#gl,#gl2,#plot2){opacity:var(--fade,1)}.touring :is(#gl2,#plot2){opacity:calc(var(--fade,1)*var(--mix,1))}.mixing #gl{visibility:hidden}.mixing #gl2{z-index:-1}.ended .triad{display:none}.ended.phone :is(#plot,#gl){opacity:0}.touring #zoom,.touring #nodes{display:none!important}
+.wide.full #key{left:8px;transform:none}#gl2,#plot2{display:none}:is(.touring,.layered) :is(#gl2,#plot2){display:block;position:absolute;left:0;top:0;pointer-events:none}.touring :is(#plot,#gl,#gl2,#plot2){opacity:var(--fade,1)}:is(.touring,.layered) :is(#gl2,#plot2){opacity:calc(var(--fade,1)*var(--mix,1))}.mixing #gl{visibility:hidden}.mixing #gl2{z-index:-1}.ended .triad{display:none}.ended.phone :is(#plot,#gl){opacity:0}.touring #zoom,.touring #nodes{display:none!important}
 #tour{position:absolute;inset:0;z-index:5;zoom:var(--big,1);touch-action:none;user-select:none;-webkit-user-select:none}#explore{margin-left:auto}#tourbar{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom);display:flex;align-items:center;gap:20px;padding:8px 16px 14px;background:var(--bg)}#tourtext{flex:1;text-align:center;font-size:19px;line-height:1.35;text-wrap:balance}
 #tour button{height:44px;padding:0 18px;flex:none;transition:background .3s,color .3s}#explore.lit{background:var(--pick);border-color:var(--pick);color:#10131c;font-weight:600}
 #tourend{--t:clamp(34px,min(calc((100dvh/var(--big,1) - 210px)/2),calc((100vw/var(--big,1) - 100px)*.09375)),132px);position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:8px 12px;text-align:center;overflow:auto;animation:appear .5s}#tourend>b{font-size:24px;line-height:1.2}#tour #replay{height:36px;padding:0 20px}
@@ -587,7 +587,8 @@ function legend(E) {
 function draw() {
   const E = ELEMENTS[kind], three = !flat(), turns = E.dofs.includes('φ'), many = !!E.boxes, long = kind === 'beam' || kind === 'frame';
   const tall = fits(), wasBig = big; W = plot.clientWidth; big = full && !phone ? Math.min(2.5, Math.max(1, Math.min(W / 1000, $('stage').clientHeight / 620))) : 1; W /= big; if (big !== wasBig) document.documentElement.style.setProperty('--big', big); if (!full) padB = padR = 0; if (tour) { padB = tour.room; padR = 0; } H = full ? $('stage').clientHeight / big : phone ? wide ? tall : Math.round(Math.min(W * .95, tall * .5)) : Math.max(E.faces ? 440 : 320, Math.min(W * .7, 520));      // a solid needs more room on a phone, with two rows of buttons
-  padT = full && wide && (tint || tour) ? 26 : 0; const w = W - padR, h = H - padB - padT; S = Math.min((w - 170) / (long ? 1.15 : 1.5), (h - (full ? hang ? 160 : 110 : long ? 130 : 170)) / (long ? full ? .62 : .78 : three ? 1.2 : 1.05)) * zoom;
+  // above the original bar: the legend, and the message when there is no room for it on the left
+  padT = full && field && !hang && !wide ? (tint ? 30 : 0) + (W < 900 && kind === 'bar3' ? W < 560 ? 62 : 36 : 0) : full && wide && (tint || tour) ? 26 : 0; const w = W - padR, h = H - padB - padT; S = Math.min((w - 170) / (long ? 1.15 : 1.5), (h - (full ? hang ? 160 : 110 : long ? 130 : 170)) / (long ? full ? .62 : .78 : three ? 1.2 : 1.05)) * zoom;
   if (phone) S = Math.min((w - (kind === 'frame' ? 170 : long ? 134 : 60)) / (long ? 1.02 : kind === 'spring' ? 1.95 : full && hang && !field ? .9 : 1.4), (h - (full && wide ? hang ? 44 : 64 : long ? 90 : 84)) / (full && wide && hang ? 1.4 : full && wide && !field && kind !== 'truss' ? long ? .62 : slim() ? .75 : kind === 'space' ? .9 : E.solid === 'tri' ? three ? 1.25 : 1.35 : three ? 1.15 : .88 : long ? .78 : E.solid === 'tri' ? three ? 1.36 : 1.27 : three ? 1.12 : 1.05)) * zoom;
   plot.setAttribute('viewBox', `0 0 ${W} ${H}`); plot.style.height = H * big + 'px';
   const c = Math.cos(yaw), s = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
@@ -601,7 +602,8 @@ function draw() {
   if (kind === 'spring' && moved) out += X.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5" stroke="var(--soft)" stroke-width="2" style="fill:var(--bg)"/>`).join('');
   out += E.solid ? (three ? solid() : area()) : DRAW[kind](); render();
   const blocks = E.nodes.map((_, n) => { const p = P(place(n)); return [p, p, 25]; }); if (kind === 'truss') blocks.push([P(place(0)), P(place(1)), 13]); if (pick !== null) for (const line of outline) for (let k = 1; k < line.length; k++) blocks.push([line[k - 1], line[k], 12]);
-  $('views').hidden = $('more').hidden = !three || field || full; $('undo').hidden = !full || !shifted(); $('eg').hidden = !full || W < 1000; $('ballrow').hidden = !E.faces || !gl || full; write('flag', tour ? [] : flags(E));
+  $('views').hidden = $('more').hidden = !three || field || full; $('undo').hidden = !full || !shifted(); $('eg').hidden = !full || W < 1000; $('ballrow').hidden = !E.faces || !gl || full; write('flag', tour || moving ? [] : flags(E));
+  $('flag').style.maxWidth = full && field && !hang && (W >= 900 || wide) ? P([0, 0, 0])[0] - 40 + 'px' : '';
   $('flag').classList.toggle('tight', !!E.faces && W < 700 && !phone);      // below the Spheres buttons on a phone
   if (pick !== null || kind === 'truss') { const o = plot.getBoundingClientRect();      // labels also stay clear of the messages and buttons
     for (const e of $('stage').querySelectorAll('#flag span, #zoom button, #ballrow button' + (tint ? ', #key' : ''))) { const q = e.getBoundingClientRect(), h = q.height / 2 / big, y = (q.top - o.top) / big + h, x = (q.left - o.left) / big; if (h) blocks.push([[x + h, y], [Math.max(x + h, x + q.width / big - h), y], h + 12]); } }
@@ -721,21 +723,27 @@ $('full').addEventListener('click', () => { const on = !full, root = document.do
   if (on) root.requestFullscreen?.()?.catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
 // Example and Reset move every node smoothly from wherever it is now. change() sets up where it ends. Touching anything stops it there.
 const wiggle = (a, b) => { d = ELEMENTS[kind].nodes.map(([x, y, z = 0]) => [a * (.3 * y + .9 * y * y) - 1.6 * b * y * (z + .3), 0, b * (.3 * y + .9 * y * y) + 1.6 * b * y * (x - .45)].slice(0, d[0].length)); };      // for elements whose sides can curve: the bottom stays put, a leans the top sideways, and b leans it front to back and twists it
-// One example of each element: its color button, how it deforms, and whether it is drawn as just a line. The demo's closing pictures show the same ones.
-const SMALL = { spring: [1, () => d = [[0], [.3]]], bar: [1, () => d = [[0], [.2]]], bar3: [1, () => d = [[0], [.2], [.16]]], truss: [1, () => d = [[0, 0], [.16, .09]]], beam: [0, () => d = [[0, 0], [.28, 0]], true], frame: [0, () => d = [[0, 0, 0], [-.2, .24, -.55]], true], space: [0, () => d = [[0, 0, 0, 0, 0, 0], [0, .22, .25, 0, 0, -.5]], true],
-  triangle: [3, () => d = [[0, 0], [0, 0], [.2, 0]]], lst: [3, () => wiggle(.21, 0)], q4: [1, () => deform('Squeeze', [.12])], q8: [1, () => deform('Squeeze', [.12])], tetrahedron: [4, () => d = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [.22, 0, 0]]], tet10: [4, () => wiggle(.19, .07)], brick8: [4, () => deform('Shear', [.2])], brick20: [1, () => deform('Squeeze', [.14])] };
-function halt() { if (moving) { cancelAnimationFrame(moving); moving = 0; glow = 1; mode = null; } }
-function glide(change) {
-  halt(); const from = { d: d.map(q => [...q]), turned, load, tint }; change(); const to = { d, spin, turned, load }, color = tint !== from.tint, w = spin || from.turned.some(v => v) ? d[0].length === 2 || kind === 'frame' ? 2 : 3 : 0;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return draw();
-  let t0; const go = now => { t0 ??= now - 16; const t = Math.min(1, (now - t0) / 900), e = t * t * (3 - 2*t), mix = (a, b) => a + (b - a) * e; moving = 0; glow = 1;
-    if (t >= 1) { ({ d, spin, turned, load } = to); return draw(); }
-    load = mix(from.load, to.load); d = hang ? weight() : to.d.map((q, n) => q.map((v, i) => mix(from.d[n][i], v))); turned = to.turned.map((v, i) => mix(from.turned[i], v)); spin = w ? turnBy(...turned, w) : null;
-    glow = color ? e : 1; draw(); moving = requestAnimationFrame(go); };
+// One example of each element: its color button, how it deforms, and whether it is drawn as just a line. The 3D frame has a fourth part, the shape before it twists, and always shows its thickness, because a line can't show twist. The demo's closing pictures show the same ones.
+const SMALL = { spring: [1, () => d = [[0], [.3]]], bar: [1, () => d = [[0], [.2]]], bar3: [1, () => d = [[0], [.2], [.16]]], truss: [1, () => d = [[0, 0], [.16, .09]]], beam: [0, () => d = [[0, 0], [.28, 0]], true], frame: [0, () => d = [[0, 0, 0], [-.2, .24, -.55]], true], space: [2, () => d = [[0, 0, 0, -1.2, 0, 0], [0, .22, .25, 1.2, 0, -.5]], false, () => d = [[0, 0, 0, 0, 0, 0], [0, .22, .25, 0, 0, -.5]]],
+  triangle: [3, () => deform('Shear', [.2])], lst: [3, () => wiggle(.21, 0)], q4: [1, () => deform('Squeeze', [.12])], q8: [1, () => deform('Squeeze', [.12])], tetrahedron: [4, () => deform('Shear', [.2, 0])], tet10: [4, () => wiggle(.19, .07)], brick8: [4, () => deform('Shear', [.2])], brick20: [1, () => deform('Squeeze', [.14])] };
+function halt() { if (moving) { cancelAnimationFrame(moving); moving = 0; glow = 1; mode = null; if (growing) { growing = false; clear(); draw(); } } }
+let chained = false, growing = false;                            // the thickness is fading in over the line
+function glide(change, ...more) {              // more: what to play next, each after a short pause if it is marked { wait }
+  if (!chained) halt(); chained = false; const from = { d: d.map(q => [...q]), turned, load, tint, mode, amt, bare }; change(); const to = { d, spin, turned, load, amt }, color = tint !== from.tint, w = spin || from.turned.some(v => v) ? d[0].length === 2 || kind === 'frame' ? 2 : 3 : 0, a0 = mode && from.mode === mode ? from.amt : amt.map(() => 0);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { for (const f of more) f(); moving = 0; return draw(); }
+  growing = from.bare && !bare && kind !== 'truss'; const shade = tint, wait = change.wait || 0;
+  let t0; const go = now => { t0 ??= now - 16 + wait; const t = Math.min(1, Math.max(0, (now - t0) / 900)), e = t * t * (3 - 2*t), mix = (a, b) => a + (b - a) * e; glow = 1;
+    if (t >= 1) { ({ d, spin, turned, load, amt } = to); if (growing) { growing = false; clear(); } if (!more.length) { moving = 0; return draw(); } draw(); chained = true; return glide(...more); }
+    load = mix(from.load, to.load); d = hang ? weight() : to.d.map((q, n) => q.map((v, i) => mix(from.d[n][i], v))); turned = to.turned.map((v, i) => mix(from.turned[i], v)); spin = w ? turnBy(...turned, w) : null; amt = to.amt.map((v, i) => mix(a0[i], v));
+    glow = color ? e : 1; if (growing) section(Math.max(.001, Math.min(.999, e)), shade); else draw(); moving = requestAnimationFrame(go); };
   moving = requestAnimationFrame(go);
 }
-function example() {
-  const [color, move] = SMALL[kind]; glide(() => { if (hang) load = .8; else { mode = pick = spin = last = null; turned = [0, 0, 0]; move(); } if (hang) d = weight(); if (gl && !(bare && kind !== 'truss')) tint = color || 1; });
+function example() {                           // already in the example's shape: back to zero first, then the example again
+  const [color, move, , first] = SMALL[kind], set0 = f => () => { if (hang) { load = .8; d = weight(); } else { mode = pick = spin = last = null; turned = [0, 0, 0]; f(); } if (kind === 'space') bare = false; if (gl && !(bare && kind !== 'truss')) tint = color || 1; };
+  const was = { d, mode, kept, pick, sel, spin, turned, amt }; move(); const goal = hang ? [[0], [.24], [.18]] : d; ({ d, mode, kept, pick, sel, spin, turned, amt } = was);
+  const there = d.every((q, n) => q.every((v, i) => Math.abs(v - goal[n][i]) < .002)), play = first ? [set0(first), set0(move)] : [set0(move)];
+  if (there) { play[0].wait = 350; play.unshift(() => { const m = mode; if (hang) { load = 0; d = weight(); } else if (m) deform(m, amt.map(() => 0)); else d = zero(kind); pick = null; }); }
+  glide(...play);
 }
 for (const t of ['pointerdown', 'click', 'input']) document.addEventListener(t, halt, true);
 // Reset in full screen: back to the original shape, with the slider in the middle, ready to use again
@@ -748,6 +756,7 @@ $('eg').addEventListener('click', () => example());
 // ---- The tour, for a link ending in #demo ----
 // Each scene: how many seconds, the caption, the link that opens the same thing in the app, how to set it up, and what moves as t goes from 0 to 1. still: the moment to show when the device asks for less motion
 const ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2*t); }, pose = (k, color) => { kind = k; d = zero(k); tint = gl ? color : 0; bare = hang = field = lots = false; mode = pick = spin = piece = prior = null; turned = [0, 0, 0]; home(); };
+const keys = (t, list) => { const k = list.findIndex(q => q[0] > t); if (k < 1) return list.at(k < 0 ? -1 : 0)[1]; const [a, u] = list[k - 1], [b, v] = list[k]; return u + (v - u) * ease((t - a) / (b - a)); };      // moves smoothly from one [time, value] to the next
 const wave = (t, a, b) => ease((t - a) / (b - a));
 const SCENES = [
   { time: 5.5, say: [''], go: 'tet10&color=gxy', still: .2, set: () => { pose('tet10', 4); zoom *= phone ? 1.1 : .88; oy = phone ? 0 : 12; }, move: t => { const g = 4 * Math.PI * t; wiggle(.34 * Math.sin(g), .15 * Math.cos(g) * ease(5 * t)); yaw = -.75 + .8 * t; } },
@@ -757,7 +766,7 @@ const SCENES = [
   { time: 11.5, say: ['A 3-node bar element with a quadratic displacement field, hanging under its own weight.'], go: 'bar3&hang&arrows&color=ex', still: .4, set: () => { pose('bar3', 1); hang = field = true; swing = load = 0; home(); }, move: t => { load = ease(t / .16); d = weight(); swing = 90 * (wave(t, .18, .3) - wave(t, .42, .54)); piece = t < .58 ? null : Math.min(12, 1 + Math.floor((t - .58) / .027)); } },
   { time: 5.5, say: ['A 6-node triangle in shear. Its edges can curve.'], go: 'lst&color=gxy&shear=.15', still: .2, set: () => pose('lst', 3), move: t => wiggle(.25 * Math.sin(4 * Math.PI * ease(t)), 0) },
   { time: 7.5, say: ['The same squeeze on two elements. The Q4’s edges can’t curve, so it shows shear that isn’t there in pure bending.'], go: 'q8&color=gxy&squeeze=.15', still: .5, own: true, set: () => pose('q8', 3), move: t => pair(.15 * (t < .7 ? ease(t / .4) : 1 - .999 * ease((t - .7) / .3))) },
-  { time: 10, say: ['A 20-node brick bending, with the strain at points inside it.'], go: 'brick20&color=ex&squeeze=.15&many', still: .9, own: true, set: () => pose('brick20', 1), move: t => { deform('Squeeze', [.15 * (1 - Math.cos(5 * Math.PI * t)) / 2]); yaw = -.5 + .95 * Math.sin(Math.PI * t); spheres(wave(t, .4, .68)); } }
+  { time: 13.5, say: ['A 20-node brick bending, with the strain at points inside it.'], go: 'brick20&color=ex&squeeze=.15&many', still: .68, own: true, set: () => pose('brick20', 1), move: t => { deform('Squeeze', [.15 * keys(t, [[0, 0], [.14, 1], [.29, .15], [.44, 1], [.56, .15], [.68, 1], [.84, -1], [.98, 1]])]); yaw = -.5 + .95 * Math.sin(Math.PI * t); spheres(wave(t, .34, .62)); } }
 ];
 $('thumbs').innerHTML = Object.entries(GROUPS).map(([g, list]) => `<section style="--k:${list.length}"><h2>${g}</h2><div role="group" aria-label="${g}">${list.map(k => `<button data-k="${k}"><span><canvas></canvas><svg aria-hidden="true"></svg></span>${ELEMENTS[k].name.replace(' rectangle', '').replace('tetrahedron', 'tet')}</button>`).join('')}</div></section>`).join('');
 function picture(b) {                          // draws one element out of sight and copies it to its button
@@ -773,10 +782,10 @@ function finish() {                            // one picture per screen refresh
 }
 const mark = (k, text) => { const p = P([.5, .6]); return `<g class="axes"><text x="${p[0]}" y="${p[1] - 24}" text-anchor="middle" style="font:600 18px system-ui,sans-serif">${text}</text></g>`; };
 function copy() { const c = $('gl2'), g = $('gl'), p = $('plot2'); p.setAttribute('viewBox', plot.getAttribute('viewBox')); p.style.height = plot.style.height; p.innerHTML = plot.innerHTML; c.width = g.width; c.height = g.height; if (gl) c.getContext('2d').drawImage(g, 0, 0); }
-function clear() { $('gl2').width = 1; $('plot2').innerHTML = ''; $('stage').style.removeProperty('--mix'); $('key').style.opacity = ''; $('stage').classList.remove('mixing'); }
-function section(m) {                          // the frame as a line, with its cross section and color fading in on top while it moves
-  bare = m < 1; tint = 0; if (!gl) return draw(); if (m <= 0 || m >= 1) { clear(); tint = m >= 1 ? 1 : 0; return draw(); }
-  bare = false; tint = 1; draw(); copy(); $('stage').style.setProperty('--mix', m); bare = true; tint = 0; draw(); bare = false; tint = 1; legend(ELEMENTS[kind]); $('key').style.opacity = m;
+function clear() { $('gl2').width = 1; $('plot2').innerHTML = ''; $('stage').style.removeProperty('--mix'); $('key').style.opacity = ''; $('stage').classList.remove('mixing', 'layered'); }
+function section(m, shade = 1) {                          // the frame as a line, with its cross section and color fading in on top while it moves
+  bare = m < 1; tint = 0; if (!gl) return draw(); if (m <= 0 || m >= 1) { clear(); tint = m >= 1 ? shade : 0; return draw(); }
+  bare = false; tint = shade; draw(); copy(); $('stage').classList.add('layered'); $('stage').style.setProperty('--mix', m); bare = true; tint = 0; draw(); bare = false; tint = shade; legend(ELEMENTS[kind]); $('key').style.opacity = m;
 }
 function spheres(m) {                          // the few spheres fade out while the many fade in
   lots = m >= 1; if (!gl || m <= 0 || m >= 1) { clear(); return draw(); }
