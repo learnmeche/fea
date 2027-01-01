@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- © 2027 Jeffrey Knutsen. All rights reserved. -->
+<title>Find the stress</title>
+<meta name="description" content="Interactive mechanics practice with a simply supported beam. Click or tap the beam where the normal or shear stress is largest or zero, check the answer, and get a hint that depends on the spot chosen. Retry as often as needed; each right answer colors the beam by its stress and opens the next of four questions. A hotspot quiz with immediate feedback, in black line drawing on white.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:only light;--bg:#fff;--ink:#10131c;--soft:#565c6e;--rule:#c3cad9;--pick:#f47230;--ten:#d42a1c;--com:#1f5fd6;--none:#f4f4f6;--shear:#0b7f70}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;padding:20px max(16px,calc((100vw - 1040px)/2)) 32px;overflow-x:clip}
+h1{font-size:28px;line-height:1.15;margin:0}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;margin-bottom:16px}
+#steps{display:flex;align-items:center;gap:8px;color:var(--soft);font-size:15px}
+#steps i{width:12px;height:12px;border-radius:50%;border:2px solid var(--rule)}#steps i.now{border-color:var(--pick)}#steps i.done{background:var(--ink);border-color:var(--ink)}
+p{margin:0 0 8px;max-width:70ch}.given{color:var(--soft)}#ask{font-size:20px;line-height:1.4}
+svg{display:block;width:100%;cursor:crosshair;touch-action:manipulation;user-select:none;-webkit-user-select:none;border-radius:8px}svg.done{cursor:default}
+svg text{font:600 15px system-ui,sans-serif;fill:var(--ink)}
+:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
+#key{display:flex;justify-content:center;gap:10px;color:var(--soft);font-size:15px;height:24px;margin-bottom:8px}#key b{width:120px;height:12px;border-radius:6px;align-self:center}
+#say{min-height:5.2em;max-width:70ch}#say strong{display:block}
+button{height:46px;padding:0 20px;font:600 17px system-ui,sans-serif;color:#fff;background:var(--ink);border:1px solid var(--ink);border-radius:8px;cursor:pointer}
+button:disabled{background:var(--bg);color:var(--soft);border-color:var(--rule);cursor:default}
+ol{padding:0;margin:16px 0 24px;list-style:none;max-width:640px}li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--rule)}li span:last-child{white-space:nowrap}
+footer{margin-top:40px;color:var(--soft);font-size:13px}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style></head><body>
+<header><h1>Find the stress</h1><div id="steps"></div></header>
+<main id="quiz">
+<p class="given">This is a simply supported beam with a rectangular cross section. A uniformly distributed downward force of 50 N acts over the top of the beam.</p>
+<p id="ask"></p>
+<svg id="beam" tabindex="0" role="application" aria-label="Side view of the beam, with a pin near the left end and a roller near the right end. Use the arrow keys to move your marker and Enter to check it."></svg>
+<div id="key"></div>
+<p id="say" aria-live="polite"></p>
+<button id="go" type="button" disabled>Check</button>
+</main>
+<main id="end" hidden>
+<p id="ask2" style="font-size:20px">You found all four.</p>
+<ol id="tries"></ol>
+<p>Which one fooled you, and why?</p>
+<p><button id="again" type="button">Start over</button></p>
+</main>
+<footer>© 2027 Jeffrey Knutsen. All rights reserved.</footer>
+<span id="where" class="sr" aria-live="polite"></span>
+<script>
+{
+const $=i=>document.getElementById(i);
+// Lengths are fractions of the beam's length. A is the overhang past each support, B is half the width of the pin's bracket.
+const A=56/1464,B=29/1464,S=1-2*A;
+const R=.5; // each support carries half the load (total load = 1)
+const M=x=>-x*x/2+(x>A?R*(x-A):0)+(x>1-A?R*(x-1+A):0);
+const V=x=>-x+(x>A?R:0)+(x>1-A?R:0);
+const Mmax=M(.5),Vmax=V(A+1e-9);
+const normal=(x,t)=>M(x)/Mmax*(2*t-1);          // + is tension; t is depth, 0 at the top and 1 at the bottom
+const shear=(x,t)=>Math.abs(V(x))/Vmax*(1-(2*t-1)**2);
+// A click is given as s (0 at the left support, 1 at the right) and depth t.
+const top_=t=>t<.33,bot=t=>t>.67,mid=t=>!top_(t)&&!bot(t),near=s=>s<.08||s>.92;
+const Q=[
+{name:'Largest tensile stress',ask:'Click or tap where the normal stress in the x-direction (along the beam) has its largest <strong>tensile</strong> value.',map:'n',
+ check(s,t){
+  const c=Math.abs(s-.5)<=.12;
+  if(c&&bot(t))return 1;
+  if(near(s))return 'The bending moment is close to zero near a support, so the normal stress is small here. Where is the bending moment largest?';
+  if(c&&top_(t))return 'The normal stress is large here, but it’s compressive. When the beam sags, which surface gets stretched?';
+  if(mid(t))return 'The normal stress is close to zero at this depth. When the beam sags, which part gets stretched the most?';
+  if(top_(t))return 'This surface is in compression. Which surface gets stretched when the beam sags, and where is the bending moment largest?';
+  return 'This surface is in tension, but the stress gets larger somewhere else along it. Where is the bending moment largest?'},
+ good:'The bending moment is largest at midspan, and the bottom surface is stretched.'},
+{name:'Zero normal stress',ask:'Away from the supports, click or tap where the normal stress in the x-direction (along the beam) is <strong>zero</strong>.',map:'n',
+ check(s,t){
+  if(mid(t))return 1;
+  if(near(s))return 'The stress is small here because the bending moment is close to zero near a support. Move away from the supports. Where is the stress still zero?';
+  return top_(t)?'This surface is compressed and the bottom is stretched. What has to happen somewhere in between?':'This surface is stretched and the top is compressed. What has to happen somewhere in between?'},
+ good:'The normal stress is zero along the neutral axis.'},
+{name:'Largest shear stress',ask:'Look only at the <strong>left half</strong> of the beam. Click or tap where the magnitude of the transverse shear stress is <strong>largest</strong>.',map:'s',
+ check(s,t){
+  const m=t>=.25&&t<=.75,x=A+s*S;
+  if(s>.5)return 'This is the right half. Look only at the left half, between the pin and the middle of the beam.';
+  if(x<A-B-.002)return 'This end hangs past the support, so it carries very little shear. Look between the pin and the middle of the beam.';
+  if(s<=.13)return m?1:'The shear force is large here, but the shear stress drops to zero at the top and bottom surfaces. At what depth is it largest?';
+  return m?'This is a good depth, but the shear force is larger somewhere else. Where along the beam is it largest?':'Think about two things. Where along the beam is the shear force largest? And is the shear stress larger at the surfaces or inside the beam?'},
+ good:'The shear force is largest at the support, and the shear stress peaks at the neutral axis.'},
+{name:'Zero shear stress',ask:'Between the supports, click or tap the location along the beam where the transverse shear stress is <strong>zero through the whole depth</strong>, from top to bottom.',map:'s',
+ check(s,t){
+  if(Math.abs(s-.5)<=.07)return 1;
+  if(s<0||s>1)return 'This is past the support. Look between the two supports.';
+  if(t<.12||t>.88)return 'The shear stress is zero at this surface, but not all the way through the depth. Where is the shear force itself zero?';
+  if(near(s))return 'The shear force is at its largest near a support. Sketch the shear force diagram. Where does it cross zero?';
+  return 'There’s still a shear force here. Sketch the shear force diagram. Where does it cross zero?'},
+ good:'The shear force is zero at midspan, so there is no transverse shear stress there at any depth.'}];
+let st={q:0,done:false,at:null,miss:[],tries:[0,0,0,0],say:''},g;
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const maps={};
+function paint(kind){
+ if(maps[kind])return maps[kind];
+ const c=document.createElement('canvas'),w=c.width=600,h=c.height=60,k=c.getContext('2d'),d=k.createImageData(w,h);
+ const no=rgb(css('--none')),te=rgb(css('--ten')),co=rgb(css('--com')),sh=rgb(css('--shear'));
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const x=(i+.5)/w,t=(j+.5)/h,v=kind=='n'?normal(x,t):shear(x,t),p=mix(no,kind=='s'?sh:v>0?te:co,Math.min(1,Math.abs(v)));
+  d.data.set([...p,255],4*(j*w+i))}
+ k.putImageData(d,0,0);return maps[kind]=c.toDataURL()}
+function draw(){
+ const W=$('beam').clientWidth;if(!W)return;
+ const pad=Math.max(14,W*.03),L=W-2*pad,h=Math.min(104,Math.max(72,L*.1)),y=34,b=Math.max(8,B*L),hole=y+h/2,base=y+h+2*Math.min(26,Math.max(18,b)),r=(base-y-h)/2,H=base+26;
+ const X=x=>pad+x*L,p=X(A),q=X(1-A),q0=Q[st.q];g={pad,L,h,y,X};
+ const hatch=(c,w)=>[0,1,2,3].map(i=>{const u=c-w+i*2*w/3;return `M${u} ${base+3}l-8 15`}).join('');
+ let o=`<rect width="${W}" height="${H}" fill="var(--bg)"/>`;
+ if(st.done)o+=`<image href="${paint(q0.map)}" x="${X(0)}" y="${y}" width="${L}" height="${h}" preserveAspectRatio="none"/>`;
+ o+=`<g fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M${p-b} ${y+h}H${X(0)}V${y}H${X(1)}V${y+h}H${p+b}"/>
+ <path d="M${p-b} ${base}V${hole}a${b} ${b} 0 0 1 ${2*b} 0V${base}"/><circle cx="${p}" cy="${hole}" r="3"/><circle cx="${q}" cy="${y+h+r}" r="${r}"/>
+ <path d="M${Math.max(2,p-b-22)} ${base}H${p+b+22}M${q-b-22} ${base}H${Math.min(W-2,q+b+22)}"/><path stroke-width="2" d="${hatch(p+4,b+14)}${hatch(q+4,b+14)}"/></g>`;
+ if(st.done){
+  const lab=(x,Y,t,a='middle')=>`<text x="${x}" y="${Y}" text-anchor="${a}">${t}</text>`,ring=(x,Y)=>`<circle cx="${x}" cy="${Y}" r="8" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`,dash='stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="7 6"';
+  o+=[()=>ring(X(.5),y+h)+lab(X(.5),y+h+28,'Largest tension'),
+   ()=>`<path ${dash} d="M${X(0)} ${hole}H${X(1)}"/>`+lab(X(.5),y+h+28,'Zero along the neutral axis'),
+   ()=>ring(p+2,hole)+lab(Math.max(X(0),p-30),y-12,'Largest shear stress in the left half','start'),
+   ()=>`<path ${dash} d="M${X(.5)} ${y-8}V${y+h+8}"/>`+lab(X(.5),y+h+28,'Zero at every depth')][st.q]()}
+ o+=st.miss.map(([x,t])=>{const u=X(x),v=y+t*h;return `<path d="M${u-5} ${v-5}l10 10m0-10l-10 10" stroke="var(--soft)" stroke-width="2.5" stroke-linecap="round"/>`}).join('');
+ if(st.at)o+=`<circle cx="${X(st.at[0])}" cy="${y+st.at[1]*h}" r="8" fill="var(--pick)" stroke="#fff" stroke-width="2.5"/>`;
+ const s=$('beam');s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.height=H+'px';s.classList.toggle('done',st.done);s.innerHTML=o}
+function show(){
+ const over=st.q>3;$('quiz').hidden=over;$('end').hidden=!over;
+ $('steps').innerHTML=Q.map((_,i)=>`<i class="${i<st.q||i==st.q&&st.done?'done':i==st.q?'now':''}"></i>`).join('')+`<span>${over?'Finished':`Question ${st.q+1} of 4`}</span>`;
+ if(over){$('tries').innerHTML=Q.map((q,i)=>`<li><span>${q.name}</span><span>${st.tries[i]} ${st.tries[i]==1?'try':'tries'}</span></li>`).join('');return}
+ const q=Q[st.q];$('ask').innerHTML=q.ask;
+ $('say').innerHTML=st.say||'Click the beam to place your marker. You can move it before you check.';
+ $('go').textContent=st.done?(st.q<3?'Next question':'Finish'):'Check';$('go').disabled=!st.done&&!st.at;
+ $('key').innerHTML=!st.done?'':q.map=='n'?'Compression<b style="background:linear-gradient(90deg,var(--com),var(--none),var(--ten))"></b>Tension':'Zero<b style="background:linear-gradient(90deg,var(--none),var(--shear))"></b>Largest shear';
+ draw()}
+function put(x,t){st.at=[x,t];show()}
+function check(){
+ if(st.done){st={...st,q:st.q+1,done:false,at:null,miss:[],say:''};show();if(st.q>3)$('again').focus();return}
+ if(!st.at)return;
+ const [x,t]=st.at,r=Q[st.q].check((x-A)/S,t);st.tries[st.q]++;
+ if(r===1){st.done=true;st.say=`<strong>That’s right.</strong> ${Q[st.q].good}`}
+ else{st.miss.push(st.at);st.at=null;st.say=`<strong>Not quite.</strong> ${r}`}
+ show()}
+const lim=v=>Math.min(1,Math.max(0,v));
+$('beam').addEventListener('click',e=>{
+ if(st.done)return;
+ const k=$('beam').getBoundingClientRect(),x=(e.clientX-k.left-g.pad)/g.L,Y=e.clientY-k.top-g.y,slack=12;
+ if(x*g.L<-slack||(x-1)*g.L>slack||Y<-slack||Y>g.h+slack){st.say='Click on the beam itself.';show();return}
+ if(st.say=='Click on the beam itself.')st.say='';
+ put(lim(x),lim(Y/g.h))});
+$('beam').addEventListener('keydown',e=>{
+ const d={ArrowLeft:[-.02,0],ArrowRight:[.02,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];
+ if(e.key=='Enter'&&(st.at||st.done)){e.preventDefault();check()}
+ if(!d||st.done)return;e.preventDefault();
+ const a=st.at||[.25,.3];put(lim(a[0]+d[0]),lim(a[1]+d[1]));
+ $('where').textContent=`${Math.round(st.at[0]*100)}% of the way along the beam, ${Math.round(st.at[1]*100)}% of the way down from the top`});
+$('go').addEventListener('click',check);
+$('again').addEventListener('click',()=>{st={q:0,done:false,at:null,miss:[],tries:[0,0,0,0],say:''};show()});
+const ro=new ResizeObserver(draw);ro.observe($('beam'));
+const hot=window.claude?.hot,start=d=>{if(d?.st)st=d.st;show()};
+hot?.snapshot?.(()=>({st}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
