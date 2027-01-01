@@ -117,7 +117,7 @@ const ELEMENTS = {
     hint: 'Drag a solid dot up or down, or an open dot to rotate it. Compare the three rows of circles as it bends. Which row stays round?' },
   frame: { name: 'Frame', dofs: ['u', 'v', 'φ'], modes: ['Bend', 'Move'], X: [[0, 0], [1, 0]], mid: [.5, 0], colors: ['εx'],
     hint: 'Drag a solid dot to move a node, or an open dot to rotate it. What can this element do that the beam can’t? Its strain includes both stretching and bending.' },
-  space: { name: '3D frame', dofs: ['u', 'v', 'w', 'φx', 'φy', 'φz'], X: LINE, mid: [.5, 0, 0], boxes: 2, colors: ['εx', 'γ'],
+  space: { name: '3D frame', modes: ['Bend', 'Twist', 'Move'], dofs: ['u', 'v', 'w', 'φx', 'φy', 'φz'], X: LINE, mid: [.5, 0, 0], boxes: 2, colors: ['εx', 'γ'],
     hint: 'Click a node to see its three displacements and three rotations. Drag the node to move it, or drag a curved arrow to rotate it. Which one twists the beam, and what happens to the circles?' },
   triangle: { name: 'CST', ...tri, boxes: 3,
     hint: 'Drag any corner, or pick a node to see its sliders. The circles are painted on the element. Compare their shapes as it deforms.' },
@@ -193,6 +193,8 @@ const TRY = {
     say: () => 'The two ends turn opposite ways, but each node only moves up, down or sideways.' },
   Bend: { name: 'Bend', s: () => [['', .6, 'Negative bending', 'Positive bending']],      // pure bending: opposite rotations at the ends, so the curvature is the same everywhere
     say: () => amt[0] > 0 ? 'Positive bending (M > 0): concave up. The top is compressed and the bottom is stretched.' : amt[0] < 0 ? 'Negative bending (M < 0): concave down. The top is stretched and the bottom is compressed.' : 'Move the slider to bend it up or down.' },
+  Twist: { name: 'Twist', s: () => [['', 1.2, 'Negative γ', 'Positive γ']],      // opposite rotations about x at the ends
+    say: () => 'The ends turn opposite ways about the x-axis, and the nodes stay where they are.' },
   Move: { name: 'Move', say: E => E.dofs.length > 1 ? 'The whole element moves together, so its shape doesn’t change.' : 'Both ends move by the same amount, so the length doesn’t change.',
     s: E => { const m = kind === 'spring' ? .4 : .25, turns = kind === 'space' || E.faces ? ['x', 'y', 'z'] : slim() || kind === 'beam' ? [] : [''];      // a beam has no u, so it can't turn without getting longer
       return [...['u', 'v', 'w'].filter(q => E.dofs.includes(q)).map(q => [{ u: 'Along x', v: 'Along y', w: 'Along z' }[q], m, ...{ u: ['Left', 'Right'], v: ['Down', 'Up'], w: ['Back', 'Front'] }[q]]),
@@ -200,11 +202,21 @@ const TRY = {
 };
 const label = id => typeof TRY[id].name === 'string' ? TRY[id].name : TRY[id].name(ELEMENTS[kind]);
 const turnBy = (x, y, z, w, c = Math.cos, s = Math.sin) => [[c(z)*c(y), c(z)*s(y)*s(x) - s(z)*c(x), c(z)*s(y)*c(x) + s(z)*s(x)], [s(z)*c(y), s(z)*s(y)*s(x) + c(z)*c(x), s(z)*s(y)*c(x) - c(z)*s(x)], [-s(y), c(y)*s(x), c(y)*c(x)]].slice(0, w).map(q => q.slice(0, w));
+// Bend, Twist and Curve keep the nodes where they are and change only their own part of the shape. The other buttons start from the original shape.
+const STAY = ['Bend', 'Twist', 'Curve'];
+let base = null;                               // what such a button leaves alone. mid: the rotation that both ends share. rest: where the curved side's middle node is without the curve. now: how much bend, twist or curve there already is
+function found(id, E) {
+  if (id !== 'Curve') { const i = E.dofs.indexOf(id === 'Twist' ? 'φx' : kind === 'space' ? 'φz' : 'φ'), t = turned[id === 'Twist' ? 0 : 2], [p, q] = d.map(row => row[i] - t); return { i, t, mid: (p + q) / 2, now: (q - p) / 2 }; }
+  const n = E.curve, [i, j] = E.mids[n - E.X.length], out = turn(TRY.Curve.f(E, E.nodes[n], [1], n)), even = d[i].map((v, k) => (v + d[j][k]) / 2), now = dot(less(d[n], even), out); return { n, out, rest: d[n].map((v, k) => v - now * out[k]), now };
+}
+function flatten(m) { d = zero(kind); mode = spin = pick = null; turned = [0, 0, 0]; if (m) deform(m, TRY[m].s(ELEMENTS[kind]).map(() => 0)); }      // the original shape, with the button's slider in the middle
 function deform(id, values) {                  // move the nodes to where the sliders say
   const E = ELEMENTS[kind], T = TRY[id], S = T.s(E), D = E.dofs.length; if (mode !== id && E.solid) sel = id === 'Curve' ? E.curve : E.X.length === 8 ? 7 : E.X.length === 4 && !E.faces ? 2 : E.X.length - 1;      // show the sliders of a node that moves
-  mode = id; if (full) kept = id; pick = null; spin = null; turned = [0, 0, 0];
+  const stay = STAY.includes(id); if (stay && mode !== id) { base = found(id, E); if (!values && Math.abs(base.now) > .01) values = [base.now]; }
+  mode = id; if (full) kept = id; pick = null; if (!stay) { spin = null; turned = [0, 0, 0]; }
   amt = S.map((q, i) => { const v = values?.length === S.length ? values[i] : i ? 0 : .6 * q[1]; return Math.min(q[1], Math.max(-q[1], v)); });
-  if (id === 'Bend') { d = E.nodes.map((_, n) => E.dofs.map(q => q === 'φ' && amt[0] ? n ? amt[0] : -amt[0] : 0)); return; }
+  if (id === 'Curve') { d = d.map((row, n) => n === base.n ? row.map((_, k) => base.rest[k] + amt[0] * base.out[k] + 0) : row); return; }
+  if (stay) { const R = rangeOf(E.dofs[base.i]); d = d.map((row, n) => row.map((v, k) => k === base.i ? Math.min(R, Math.max(-R, base.mid + (n ? 1 : -1) * amt[0])) + base.t + 0 : v)); return; }
   if (id !== 'Move') { d = E.nodes.map((n, k) => T.f(E, n, amt, k).slice(0, D).map(v => v + 0)); return; }
   const n = 'uvw'.split('').filter(q => E.dofs.includes(q)).length, t = [0, 0, 0], a = amt.slice(n).map(v => v * Math.PI / 180); 'uvw'.split('').filter(q => E.dofs.includes(q)).forEach((q, i) => { t['uvw'.indexOf(q)] = amt[i]; });
   const w = kind === 'space' || E.faces ? 3 : 2, [x, y, z] = w === 3 ? [a[0] || 0, a[1] || 0, a[2] || 0] : [0, 0, a[0] || 0];
@@ -214,7 +226,7 @@ function deform(id, values) {                  // move the nodes to where the sl
 }
 // Which nodes a button moves, for the line under its slider
 function movers(E, id) {
-  if (id === 'Bend') return 'Rotates nodes 1 and 2 by opposite amounts'; if (id === 'Move') return 'Moves every node'; if (id === 'Curve') return `Moves node ${E.curve + 1}`;
+  if (id === 'Bend' || id === 'Twist') return 'Rotates nodes 1 and 2 by opposite amounts'; if (id === 'Move') return 'Moves every node'; if (id === 'Curve') return `Moves node ${E.curve + 1}`;
   const T = TRY[id], a = T.s(E).map(q => q[1]), on = E.X.flatMap((p, k) => T.f(E, p, a, k).some(v => Math.abs(v) > 1e-9) ? [k + 1] : []);
   return on.length === E.X.length ? 'Moves every ' + (E.mids ? 'corner, and the middle nodes follow' : 'node') : `Moves node${on.length > 1 ? 's' : ''} ${on.length > 1 ? on.slice(0, -1).join(', ') + ' and ' + on.at(-1) : on[0]}${E.mids ? ', and the middle nodes follow' : ''}`;
 }
@@ -695,7 +707,7 @@ function show(k, keep) {      // a new element starts from its original shape. O
   hang = !!E.hung && !!(keep ? keep.hang : hang); field = !!E.hung && !!(keep ? keep.field : hang && field); if (!keep) { swing = 90; load = hang ? load : .8; point(30); } if (keep) { lots = !!keep.lots; load = keep.load ?? load; }
   mode = spin = null; turned = [0, 0, 0]; amt = []; if (keep?.theta !== undefined) point(keep.theta); if (keep) swing = keep.swing ?? 90; d = hang ? weight() : fits ? keep.d : zero(kind); pick = fits && keep.pick < d.length ? keep.pick : null; sel = fits && keep.sel < d.length ? keep.sel : 0;
   tint = !gl ? 0 : keep ? (fits && keep.tint <= (E.colors?.length || 0) ? keep.tint : 0) : E.colors.findIndex(c => same(c) === before) + 1;     // the color stays on when the next element has it too
-  if (fits && E.modes.includes(keep.mode) && keep.amt) deform(keep.mode, keep.amt); else if (fits) { spin = keep.spin ?? null; turned = keep.turned ?? [0, 0, 0]; }
+  if (fits) { spin = keep.spin ?? null; turned = keep.turned ?? [0, 0, 0]; if (E.modes.includes(keep.mode) && keep.amt) deform(keep.mode, keep.amt); }
   for (const b of $('tabs').querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', b.dataset.k === kind);
   home(); if (fits && keep.zoom) ({ yaw, pitch, zoom, ox, oy } = keep);
   bare = LINES.includes(kind) && (keep?.bare ?? !(keep && tint)); if (bare && kind !== 'truss') tint = 0;      // bending strain needs the thickness, so a beam's line has no color
@@ -726,7 +738,7 @@ const wiggle = (a, b) => { d = ELEMENTS[kind].nodes.map(([x, y, z = 0]) => [a * 
 // One example of each element: its color button, how it deforms, and whether it is drawn as just a line. The 3D frame has a fourth part, the shape before it twists, and always shows its thickness, because a line can't show twist. The demo's closing pictures show the same ones.
 const SMALL = { spring: [1, () => d = [[0], [.3]]], bar: [1, () => d = [[0], [.2]]], bar3: [1, () => d = [[0], [.2], [.16]]], truss: [1, () => d = [[0, 0], [.16, .09]]], beam: [0, () => d = [[0, 0], [.28, 0]], true], frame: [0, () => d = [[0, 0, 0], [-.2, .24, -.55]], true], space: [2, () => d = [[0, 0, 0, -1.2, 0, 0], [0, .22, .25, 1.2, 0, -.5]], false, () => d = [[0, 0, 0, 0, 0, 0], [0, .22, .25, 0, 0, -.5]]],
   triangle: [3, () => deform('Shear', [.2])], lst: [3, () => wiggle(.21, 0)], q4: [1, () => deform('Squeeze', [.12])], q8: [1, () => deform('Squeeze', [.12])], tetrahedron: [4, () => deform('Shear', [.2, 0])], tet10: [4, () => wiggle(.19, .07)], brick8: [4, () => deform('Shear', [.2])], brick20: [1, () => deform('Squeeze', [.14])] };
-function halt() { if (moving) { cancelAnimationFrame(moving); moving = 0; glow = 1; mode = null; if (growing) { growing = false; clear(); draw(); } } }
+function halt() { if (moving) { cancelAnimationFrame(moving); moving = 0; glow = 1; if (growing) { growing = false; clear(); draw(); } } }
 let chained = false, growing = false;                            // the thickness is fading in over the line
 function glide(change, ...more) {              // more: what to play next, each after a short pause if it is marked { wait }
   if (!chained) halt(); chained = false; const from = { d: d.map(q => [...q]), turned, load, tint, mode, amt, bare }; change(); const to = { d, spin, turned, load, amt }, color = tint !== from.tint, w = spin || from.turned.some(v => v) ? d[0].length === 2 || kind === 'frame' ? 2 : 3 : 0, a0 = mode && from.mode === mode ? from.amt : amt.map(() => 0);
@@ -742,12 +754,12 @@ function example() {                           // already in the example's shape
   const [color, move, , first] = SMALL[kind], set0 = f => () => { if (hang) { load = .8; d = weight(); } else { mode = pick = spin = last = null; turned = [0, 0, 0]; f(); } if (kind === 'space') bare = false; if (gl && !(bare && kind !== 'truss')) tint = color || 1; };
   const was = { d, mode, kept, pick, sel, spin, turned, amt }; move(); const goal = hang ? [[0], [.24], [.18]] : d; ({ d, mode, kept, pick, sel, spin, turned, amt } = was);
   const there = d.every((q, n) => q.every((v, i) => Math.abs(v - goal[n][i]) < .002)), play = first ? [set0(first), set0(move)] : [set0(move)];
-  if (there) { play[0].wait = 350; play.unshift(() => { const m = mode; if (hang) { load = 0; d = weight(); } else if (m) deform(m, amt.map(() => 0)); else d = zero(kind); pick = null; }); }
+  if (there) { play[0].wait = 350; play.unshift(() => { const m = mode; if (hang) { load = 0; d = weight(); } else flatten(m); }); }
   glide(...play);
 }
 for (const t of ['pointerdown', 'click', 'input']) document.addEventListener(t, halt, true);
 // Reset in full screen: back to the original shape, with the slider in the middle, ready to use again
-$('undo').addEventListener('click', () => glide(() => { const m = mode || kept; if (hang) load = 0; if (m) deform(m, amt.map(() => 0)); else { d = zero(kind); spin = pick = null; turned = [0, 0, 0]; } }));
+$('undo').addEventListener('click', () => glide(() => { if (hang) load = 0; flatten(mode || kept); }));
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !tour) fill(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && full && !tour && pick === null && !document.fullscreenElement) fill(false); });
 addEventListener('resize', () => { if (tour) measure(); if (full) draw(); });
@@ -761,8 +773,8 @@ const wave = (t, a, b) => ease((t - a) / (b - a));
 const SCENES = [
   { time: 5.5, say: [''], go: 'tet10&color=gxy', still: .2, set: () => { pose('tet10', 4); zoom *= phone ? 1.1 : .88; oy = phone ? 0 : 12; }, move: t => { const g = 4 * Math.PI * t; wiggle(.34 * Math.sin(g), .15 * Math.cos(g) * ease(5 * t)); yaw = -.75 + .8 * t; } },
   { time: 13, say: ['A 2D frame element. Each node can move in x, move in y, and rotate.', 'In bending, one side stretches while the other is compressed.'], next: .63, go: 'frame&color=ex&bend=.36', still: .9, own: true, set: () => { pose('frame', 0); bare = true; pick = 1; },
-    move: t => { const a = wave(t, .05, .21) - wave(t, .42, .58), f = ease((t - .6) / .05) * Math.sin(2 * Math.PI * (t - .6) / .28);
-      if (t < .6) { d = [[0, 0, 0], [-.22 * a, .27 * a, -.58 * Math.sin(2 * Math.PI * wave(t, .23, .41))]]; pick = 1; draw(); } else { deform('Bend', [-.5 * f]); section(wave(t, .64, .8)); } } },
+    move: t => { mode = null; const a = wave(t, .05, .21) - wave(t, .42, .58), f = ease((t - .6) / .05) * Math.sin(2 * Math.PI * (t - .6) / .28);
+      if (t < .6) { d = [[0, 0, 0], [-.22 * a, .27 * a, -.58 * Math.sin(2 * Math.PI * wave(t, .23, .41))]]; pick = 1; draw(); } else { d = zero(kind); deform('Bend', [-.5 * f]); section(wave(t, .64, .8)); } } },
   { time: 11.5, say: ['A 3-node bar element with a quadratic displacement field, hanging under its own weight.'], go: 'bar3&hang&arrows&color=ex', still: .4, set: () => { pose('bar3', 1); hang = field = true; swing = load = 0; home(); }, move: t => { load = ease(t / .16); d = weight(); swing = 90 * (wave(t, .18, .3) - wave(t, .42, .54)); piece = t < .58 ? null : Math.min(12, 1 + Math.floor((t - .58) / .027)); } },
   { time: 5.5, say: ['A 6-node triangle in shear. Its edges can curve.'], go: 'lst&color=gxy&shear=.15', still: .2, set: () => pose('lst', 3), move: t => wiggle(.25 * Math.sin(4 * Math.PI * ease(t)), 0) },
   { time: 7.5, say: ['The same squeeze on two elements. The Q4’s edges can’t curve, so it shows shear that isn’t there in pure bending.'], go: 'q8&color=gxy&squeeze=.15', still: .5, own: true, set: () => pose('q8', 3), move: t => pair(.15 * (t < .7 ? ease(t / .4) : 1 - .999 * ease((t - .7) / .3))) },
@@ -822,7 +834,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && tour) explore(); })
 
 // Links can open an element already set up, such as #beam&color=ex&v2=.2&full
 //   color=ex, ey, ez, gxy, gyz, gzx (g for the 3D frame's twist, and any color for the spring)
-//   u1, v1, w1, phi1, phi2x, ...: displacements and rotations. bend, stretch, shear, expand, curve, squeeze, turn, move: the Try buttons, with slider values separated by commas
+//   u1, v1, w1, phi1, phi2x, ...: displacements and rotations. bend, twist, stretch, shear, expand, curve, squeeze, turn, move: the Try buttons, with slider values separated by commas
 //   demo, on its own: the tour
 //   theta: the truss's angle. thick, hang, weight, arrows, swing, many, full, and view=x, y or z
 function visit() {
@@ -837,7 +849,7 @@ function visit() {
   for (const m of E.modes) if (set1.has(m.toLowerCase()) && !hang) { const v = set1.get(m.toLowerCase()).split(',').map(parseFloat), c = TRY[m].s(E); deform(m, set1.get(m.toLowerCase()) ? c.map((q, i) => (v[i] || 0) * (q[4] === '%' && Math.abs(v[i]) > 1 ? .01 : 1)) : null); }
   const was = keyed; keyed = true; if (!hang) for (let i = 0; i < E.nodes.length; i++) for (const name of E.dofs) { const v = n(name.replace('φ', 'phi')[0] === 'p' ? 'phi' + (i + 1) + name.slice(1) : name + (i + 1)); if (v !== null) set(i, name, v); } keyed = was; pick = null;
   const c = (set1.get('color') || '').toLowerCase().replace('ε', 'e').replace('γ', 'g').replace(/[′']/g, ''), i = E.colors.findIndex(q => kind === 'spring' ? c && c !== 'none' : c === q.replace('ε', 'e').replace('γ', 'g').replace('′', '').toLowerCase());
-  if (gl && set1.has('color')) { tint = i + 1; if (tint && kind !== 'truss') bare = false; } if (set1.has('thick')) bare = false; if (set1.has('many')) lots = true;
+  if (gl && set1.has('color')) { tint = i + 1; if (tint && kind !== 'truss') bare = false; } else if (kind === 'space' && gl && (set1.has('bend') || set1.has('twist'))) { tint = set1.has('twist') ? 2 : 1; bare = false; } if (set1.has('thick')) bare = false; if (set1.has('many')) lots = true;
   if (set1.has('arrows') && E.hung) { on('#field'); if (n('swing') !== null) swing = Math.min(90, Math.max(0, n('swing'))); }
   const look1 = (set1.get('view') || '').toUpperCase(); if (!locked() && VIEWS()[look1]) look(look1);
   draw(); if (set1.has('full')) fill(true);
@@ -854,7 +866,7 @@ $('nodes').addEventListener('pointerdown', () => cancelAnimationFrame(settle));
 $('nodes').addEventListener('change', e => { if (e.target.id !== 'sw' || keyed) return; cancelAnimationFrame(settle);
   const a = swing, b = swing < 45 ? 0 : 90, T = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 80 + 5 * Math.abs(b - a), t0 = performance.now();
   const go = t => { if (!field) return; const q = Math.min(1, Math.max(0, (t - t0) / T)); swing = a + (b - a) * q * q * (3 - 2*q); draw(); if (q < 1) settle = requestAnimationFrame(go); }; settle = requestAnimationFrame(go); });
-$('nodes').addEventListener('click', e => { if (e.target.id === 'again' && kept) { deform(kept, amt); draw(); } else if (e.target.closest('#pick button')) { pick = sel = +e.target.dataset.n; draw(); } });
+$('nodes').addEventListener('click', e => { if (e.target.id === 'again' && kept) { deform(kept, STAY.includes(kept) ? null : amt); draw(); } else if (e.target.closest('#pick button')) { pick = sel = +e.target.dataset.n; draw(); } });
 $('kinds').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tint = +b.dataset.s; if (tint && kind !== 'truss') bare = false; draw(); } });
 $('balls').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { lots = b.dataset.m === '1'; draw(); } });
 $('views').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { look(b.textContent); draw(); } });
@@ -863,7 +875,8 @@ $('modes').addEventListener('click', e => { const b = e.target.closest('button')
   else if (b.id === 'bare') { bare = !bare; if (bare && kind !== 'truss') tint = 0; }
   else if (b.id === 'field') { if (field) { field = false; piece = null; home(); if (prior) ({ yaw, pitch, zoom, ox, oy, close } = prior); prior = null; } else { prior = { yaw, pitch, zoom, ox, oy, close }; field = true; home(); } if (field && !hang && !shifted()) d = kind === 'bar3' ? [[0], [.2], [.15]] : [[0], [.2]]; }      // start with something to see
   else if (mode === b.dataset.t) { last = { kind, mode, amt, d: JSON.stringify(d) }; mode = null; }      // turned off, the element stays as it is
-  else { if (hang) { hang = false; prior = null; home(); } deform(b.dataset.t, last?.kind === kind && last.mode === b.dataset.t && last.d === JSON.stringify(d) ? last.amt : null); }      // the same button again picks up where it left off
+  else { if (hang) { hang = false; prior = null; home(); } const m = b.dataset.t, a = last?.kind === kind && last.mode === m && last.d === JSON.stringify(d) ? last.amt : null, shade = { Bend: 1, Twist: 2 }[m];
+    if (STAY.includes(m)) return glide(() => { deform(m, a); if (kind === 'space' && gl) { bare = false; tint = shade; } }); deform(m, a); }      // the same button again picks up where it left off
   draw(); });
 
 // ---- Mouse and touch on the drawing ----
