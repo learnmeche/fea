@@ -12,11 +12,11 @@ button{height:40px;padding:0 13px;font:inherit;color:inherit;background:var(--bg
 button[aria-pressed=true]{border-color:var(--pick);box-shadow:0 0 0 1px var(--pick);font-weight:600}
 :focus-visible{outline:3px solid var(--pick);outline-offset:2px}
 nav{display:grid;gap:8px;position:relative}nav>div,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}nav span,.row>span{color:var(--soft);font-size:15px;width:76px}
-#reset{position:absolute;right:0;bottom:0}
+#acts{position:absolute;right:0;bottom:0;display:flex;gap:8px}
 p{margin:12px 0;color:var(--soft);max-width:80ch;min-height:3em}
 main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px 32px;align-items:start}
 #stage{position:relative;margin-top:8px;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#zoom{position:absolute;right:4px;bottom:4px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 24px;max-width:calc(100% - 90px);padding:2px;pointer-events:none}#zoom>div{display:flex;gap:6px;pointer-events:auto}#zoom button{min-width:44px;height:44px;font-size:20px}#zoom #fit,#zoom #full,#zoom #undo,#views button{font-size:15px}
+#zoom{position:absolute;right:4px;bottom:4px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 24px;max-width:calc(100% - 90px);padding:2px;pointer-events:none}#zoom>div{display:flex;gap:6px;pointer-events:auto}#zoom button{min-width:44px;height:44px;font-size:20px}#zoom #fit,#zoom #full,#zoom #undo,#zoom #eg,#views button{font-size:15px}
 #say,#means{margin:0;min-height:1.5em;width:100%;max-width:none;padding-left:84px;color:var(--ink)}
 #flag{position:absolute;left:84px;top:4px;display:grid;gap:5px;justify-items:start;width:max-content;max-width:calc(100% - 88px);pointer-events:none}#flag span{background:light-dark(#fff2a8,#574a10);border:1px solid light-dark(#e3c94f,#8a7825);border-radius:8px;padding:5px 12px;font-size:17px;line-height:1.35}#flag.tight{top:66px}#flag i{font-family:Georgia,serif}#flag sub{line-height:0}#means i{font-family:Georgia,serif;line-height:0}#means sub{line-height:0}
 #nope{position:absolute;z-index:3;max-width:min(300px,90%);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .3s}#nope.on{opacity:1}#ask{user-select:none;-webkit-user-select:none;touch-action:none}
@@ -38,10 +38,10 @@ input:is([data-n],[data-a],#th){background:linear-gradient(var(--soft),var(--sof
 ::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--rule)}::-moz-range-track{height:6px;border-radius:3px;background:var(--rule)}
 ::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:var(--ink)}::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--ink)}
 .on ::-webkit-slider-thumb{background:var(--pick)}.on ::-moz-range-thumb{background:var(--pick)}
-@media(max-width:1180px){#say,#means{min-height:3em}}@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}#nodes{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}#say,#means{padding-left:0;min-height:3em}#means{min-height:4.5em}#flag{left:0;max-width:100%}#flag span{font-size:15px}label{grid-template-columns:26px minmax(0,1fr) 42px;gap:4px}nav span,.row>span{width:100%}#reset{bottom:auto;top:-8px}}
+@media(max-width:1180px){#say,#means{min-height:3em}}@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}#nodes{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}#say,#means{padding-left:0;min-height:3em}#means{min-height:4.5em}#flag{left:0;max-width:100%}#flag span{font-size:15px}label{grid-template-columns:26px minmax(0,1fr) 42px;gap:4px}nav span,.row>span{width:100%}#acts{bottom:auto;top:-8px}}
 #menu,#more,#touch{display:none}#ruler{position:absolute;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none}
 .phone body{display:flex;flex-direction:column;padding:0 12px 24px;overflow-x:visible}.phone main,.phone section,.phone #color{display:contents}
-.phone nav{order:1;display:flex;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 4px}.phone nav>div{display:none}.phone #menu{display:block;flex:1;height:40px;font:600 16px system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:0 10px}.phone #reset{position:static}
+.phone nav{order:1;display:flex;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 4px}.phone nav>div{display:none}.phone #menu{display:block;flex:1;height:40px;font:600 16px system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:0 10px}.phone #acts{position:static;gap:6px}
 .phone #stage{order:2;position:sticky;top:52px;z-index:4;margin:0 -12px;background:var(--bg);border-bottom:1px solid var(--rule);flex:none}.phone svg{touch-action:none}
 .phone .row{flex-wrap:nowrap}.phone #kindrow,.phone #tryrow{gap:0;width:auto;margin:0 -12px;padding:0 0 0 12px}.phone #kindrow{order:3;flex-wrap:wrap}.phone #tryrow{order:4}.phone #kindrow>span,.phone #tryrow>span{width:48px;font-size:14px;flex:none}
 .phone #kinds,.phone #modes{flex:1;overflow-x:auto;gap:6px;padding:4px 12px 4px 2px;scrollbar-width:none}.phone #kinds::-webkit-scrollbar,.phone #modes::-webkit-scrollbar{display:none}.phone .row button{height:36px;padding:0 10px;font-size:15px;flex:none;white-space:nowrap}
@@ -58,7 +58,7 @@ input:is([data-n],[data-a],#th){background:linear-gradient(var(--soft),var(--sof
 .full #nodes.side{left:auto;right:8px;width:var(--w);top:8px;bottom:auto}.full #nodes.tall{flex-direction:column;align-items:stretch;gap:4px}.full .many .amount div{margin-right:0!important;font-size:13px!important}.full .many b span{display:none}.full .two .amount div{font-size:11.5px!important}.full .many #amounts{gap:0 20px}.full .side .amount{margin:3px 0}
 .full #key{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:auto;margin:0;padding:3px 8px;background:var(--bg);border-radius:8px;white-space:nowrap;pointer-events:none}.full #flag{top:44px;left:8px}.full #zoom{bottom:calc(4px + env(safe-area-inset-bottom))}
 #what{display:none}.full #what{display:block;color:var(--ink);font-style:normal;font-weight:600;font-size:17px;line-height:18px;margin-right:4px}#what i{font-family:Georgia,serif}#what sub{line-height:0}
-.wide.full #key{left:8px;transform:none}#gl2,#plot2{display:none}.touring :is(#gl2,#plot2){display:block;position:absolute;left:0;top:0;pointer-events:none}.touring :is(#plot,#gl,#gl2,#plot2){opacity:var(--fade,1)}.touring #zoom,.touring #nodes{display:none!important}
+.wide.full #key{left:8px;transform:none}#gl2,#plot2{display:none}.touring :is(#gl2,#plot2){display:block;position:absolute;left:0;top:0;pointer-events:none}.touring :is(#plot,#gl,#gl2,#plot2){opacity:var(--fade,1)}.touring :is(#gl2,#plot2){opacity:calc(var(--fade,1)*var(--mix,1))}.mixing #gl{visibility:hidden}.mixing #gl2{z-index:-1}.ended .triad{display:none}.ended.phone :is(#plot,#gl){opacity:0}.touring #zoom,.touring #nodes{display:none!important}
 #tour{position:absolute;inset:0;z-index:5;zoom:var(--big,1);touch-action:none;user-select:none;-webkit-user-select:none}#explore{margin-left:auto}#tourbar{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom);display:flex;align-items:center;gap:20px;padding:8px 16px 14px;background:var(--bg)}#tourtext{flex:1;text-align:center;font-size:19px;line-height:1.35;text-wrap:balance}
 #tour button{height:44px;padding:0 18px;flex:none;transition:background .3s,color .3s}#explore.lit{background:var(--pick);border-color:var(--pick);color:#10131c;font-weight:600}
 #tourend{--t:clamp(34px,min(calc((100dvh/var(--big,1) - 210px)/2),calc((100vw/var(--big,1) - 100px)*.09375)),132px);position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:8px 12px;text-align:center;overflow:auto;animation:appear .5s}#tourend>b{font-size:24px;line-height:1.2}#tour #replay{height:36px;padding:0 20px}
@@ -78,7 +78,7 @@ footer{margin-top:24px;color:var(--soft);font-size:13px}.phone footer{order:99}.
 <p id="means" aria-live="polite"></p>
 <div class="row" id="tryrow"><span>Try</span><div class="row" id="modes" role="group" aria-label="Deform the element"></div></div>
 <p id="say" aria-live="polite"></p></div>
-<div id="stage"><div class="row" id="ballrow"><span>Spheres</span><div class="row" id="balls" role="group" aria-label="Spheres"><button data-m="0">Few</button><button data-m="1">Many</button></div><small id="zoomnote">Zoom in to see the lines</small></div><div id="flag"></div><canvas id="gl" aria-hidden="true"></canvas><svg id="plot" role="img" aria-label="The element, updated by the sliders"></svg><div id="zoom"><div id="views" role="group" aria-label="View"><button>3D</button><button aria-label="Look along x">X</button><button aria-label="Look along y">Y</button><button aria-label="Look along z">Z</button></div><div><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="more" aria-expanded="false">View</button><button id="full">Full screen</button><button id="undo" hidden>Reset</button><button id="fit" aria-label="Reset the view">Fit</button><button id="ask" aria-label="Mouse controls" aria-describedby="help">?</button></div></div><canvas id="gl2" aria-hidden="true"></canvas><svg id="plot2" aria-hidden="true"></svg><div id="tour" hidden><div id="tourend" hidden><b>15 elements. Pick one and drag a node.</b><div id="thumbs"></div><button id="replay">Replay</button></div><div id="tourbar"><div id="tourtext" aria-live="polite"></div><button id="explore">Explore the app</button></div></div><div id="help" role="tooltip" hidden></div><div id="nope" role="status"></div></div><p id="about"></p><p id="touch"></p></section><div id="nodes"></div></main>
+<div id="stage"><div class="row" id="ballrow"><span>Spheres</span><div class="row" id="balls" role="group" aria-label="Spheres"><button data-m="0">Few</button><button data-m="1">Many</button></div><small id="zoomnote">Zoom in to see the lines</small></div><div id="flag"></div><canvas id="gl" aria-hidden="true"></canvas><svg id="plot" role="img" aria-label="The element, updated by the sliders"></svg><div id="zoom"><div id="views" role="group" aria-label="View"><button>3D</button><button aria-label="Look along x">X</button><button aria-label="Look along y">Y</button><button aria-label="Look along z">Z</button></div><div><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="more" aria-expanded="false">View</button><button id="full">Full screen</button><button id="eg" hidden>Example</button><button id="undo" hidden>Reset</button><button id="fit" aria-label="Reset the view">Fit</button><button id="ask" aria-label="Mouse controls" aria-describedby="help">?</button></div></div><canvas id="gl2" aria-hidden="true"></canvas><svg id="plot2" aria-hidden="true"></svg><div id="tour" hidden><div id="tourend" hidden><b>15 elements. Pick one and drag a node.</b><div id="thumbs"></div><button id="replay">Replay</button></div><div id="tourbar"><div id="tourtext" aria-live="polite"></div><button id="explore">Explore the app</button></div></div><div id="help" role="tooltip" hidden></div><div id="nope" role="status"></div></div><p id="about"></p><p id="touch"></p></section><div id="nodes"></div></main>
 <footer>© 2027 Jeffrey Knutsen. All rights reserved.</footer>
 <script>addEventListener('DOMContentLoaded', () => {
 const $ = id => document.getElementById(id), plot = $('plot');
@@ -149,6 +149,7 @@ const point = deg => { const E = ELEMENTS.truss, a = deg * Math.PI / 180; theta 
 point(theta);
 let hang = false, load = .8, lots = false;     // the bars hanging under their own weight, and how heavy they are; many spheres instead of a few
 let tint = 0, mode = null, amt = [], spin = null, turned = [0, 0, 0], last = null;                   // tint: 0 for no color, or 1, 2, ... for the element's color buttons. mode: the Try button that is on, amt: its sliders, spin and turned: how far Move has turned the element, as a matrix and as angles, last: the button just turned off
+let glow = 1, moving = 0;                       // glow: how far the colors have faded in, 0 to 1. moving: the animation that Example and Reset play
 let yaw, pitch, zoom, ox, oy;                  // the view: angles, zoom, and how far the center has shifted on screen
 const slim = () => ELEMENTS[kind].dofs.length === 1;    // spring and bars, along the x-axis
 const locked = () => flat() || field, focus = () => field ? [hang ? .6 : .55, hang ? .41 : .36, 0] : ELEMENTS[kind].mid;      // the arrows need a view straight along z
@@ -198,6 +199,7 @@ const TRY = {
         ...turns.map(q => ['Rotate the whole element' + (q && ' about ' + q), 30, 'Counterclockwise', 'Clockwise', '°'])]; } }
 };
 const label = id => typeof TRY[id].name === 'string' ? TRY[id].name : TRY[id].name(ELEMENTS[kind]);
+const turnBy = (x, y, z, w, c = Math.cos, s = Math.sin) => [[c(z)*c(y), c(z)*s(y)*s(x) - s(z)*c(x), c(z)*s(y)*c(x) + s(z)*s(x)], [s(z)*c(y), s(z)*s(y)*s(x) + c(z)*c(x), s(z)*s(y)*c(x) - c(z)*s(x)], [-s(y), c(y)*s(x), c(y)*c(x)]].slice(0, w).map(q => q.slice(0, w));
 function deform(id, values) {                  // move the nodes to where the sliders say
   const E = ELEMENTS[kind], T = TRY[id], S = T.s(E), D = E.dofs.length; if (mode !== id && E.solid) sel = id === 'Curve' ? E.curve : E.X.length === 8 ? 7 : E.X.length === 4 && !E.faces ? 2 : E.X.length - 1;      // show the sliders of a node that moves
   mode = id; if (full) kept = id; pick = null; spin = null; turned = [0, 0, 0];
@@ -205,8 +207,8 @@ function deform(id, values) {                  // move the nodes to where the sl
   if (id === 'Bend') { d = E.nodes.map((_, n) => E.dofs.map(q => q === 'φ' && amt[0] ? n ? amt[0] : -amt[0] : 0)); return; }
   if (id !== 'Move') { d = E.nodes.map((n, k) => T.f(E, n, amt, k).slice(0, D).map(v => v + 0)); return; }
   const n = 'uvw'.split('').filter(q => E.dofs.includes(q)).length, t = [0, 0, 0], a = amt.slice(n).map(v => v * Math.PI / 180); 'uvw'.split('').filter(q => E.dofs.includes(q)).forEach((q, i) => { t['uvw'.indexOf(q)] = amt[i]; });
-  const w = kind === 'space' || E.faces ? 3 : 2, [x, y, z] = w === 3 ? [a[0] || 0, a[1] || 0, a[2] || 0] : [0, 0, a[0] || 0], c = Math.cos, s = Math.sin;
-  const R = [[c(z)*c(y), c(z)*s(y)*s(x) - s(z)*c(x), c(z)*s(y)*c(x) + s(z)*s(x)], [s(z)*c(y), s(z)*s(y)*s(x) + c(z)*c(x), s(z)*s(y)*c(x) - c(z)*s(x)], [-s(y), c(y)*s(x), c(y)*c(x)]].slice(0, w).map(q => q.slice(0, w)), o = center(E);
+  const w = kind === 'space' || E.faces ? 3 : 2, [x, y, z] = w === 3 ? [a[0] || 0, a[1] || 0, a[2] || 0] : [0, 0, a[0] || 0];
+  const R = turnBy(x, y, z, w), o = center(E);
   d = E.nodes.map(q => { const p = less(q, o), m = R.map((row, i) => dot(row, p) - p[i] + t[i]); return kind === 'beam' ? [t[1], 0] : slim() ? [t[0]] : kind === 'frame' ? [m[0], m[1], z] : kind === 'space' ? [...m, x, y, z] : m; });
   if (kind !== 'truss' && a.some(v => v)) { spin = R; turned = [x, y, z]; }
 }
@@ -379,7 +381,7 @@ function render() {
 // Red for stretched and blue for compressed, through a neutral color at zero. q runs from -1 to 1.
 let ramp;
 const linear = c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055)**2.4;
-const heat = (q, rest = ramp.none) => { if (Math.abs(q) > peak) peak = Math.abs(q); const t = Math.min(1, Math.abs(q)), c = ramp[q > 0 ? 'ten' : 'com']; return [0, 1, 2].map(i => linear(rest[i] + t * (c[i] - rest[i]))); };
+const heat = (q, rest = ramp.none) => { if (Math.abs(q) > peak) peak = Math.abs(q); const t = glow * Math.min(1, Math.abs(q)), c = ramp[q > 0 ? 'ten' : 'com']; return [0, 1, 2].map(i => linear(rest[i] + t * (c[i] - rest[i]))); };
 function sheet(n, m) { const idx = []; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = a + m + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); } return idx; }
 function grid(n, m, at, value) {                    // a smooth colored patch of (n + 1) × (m + 1) points
   const pos = [], color = []; for (const s of steps(n)) for (const t of steps(m)) { pos.push(...pad(at(s, t))); color.push(...heat(value(s, t))); }
@@ -408,7 +410,7 @@ function round() {                             // bars and truss, with a faint c
   if (!gl) return `<path d="M${P(place(0))}L${P(place(1))}" stroke="var(--ink)" stroke-width="28" opacity=".3"/>`;
   // Strain: how much longer the bar has become, or its slope du/ds with three nodes. Full color at .3, or .6 when the bar hangs.
   const u = d.map(q => q[0]), L = less(X[1], X[0]), e = kind === 'bar3' ? s => (4*s - 3) * u[0] + (4*s - 1) * u[1] + (4 - 8*s) * u[2] : () => Math.hypot(...less(x[1], x[0])) / Math.hypot(...L) - 1;
-  if (bare) { const q = e(0) / .3, rest = [.6, .65, .72], c = tint ? (heat(q), rest.map((v, i) => Math.round(255 * (v + Math.min(1, Math.abs(q)) * (ramp[q > 0 ? 'ten' : 'com'][i] - v))))) : null;
+  if (bare) { const q = e(0) / .3, rest = [.6, .65, .72], c = tint ? (heat(q), rest.map((v, i) => Math.round(255 * (v + glow * Math.min(1, Math.abs(q)) * (ramp[q > 0 ? 'ten' : 'com'][i] - v))))) : null;
     return `<path d="M${P(place(0))}L${P(place(1))}" stroke="${c ? `rgb(${c})` : 'var(--ink)'}" stroke-width="${c ? 7 : 4}"/>`; }
   const R = kind === 'truss' ? .05 : .07; tube(at, s => e(s) / (hang ? .6 : .3), tint ? rodPaint : rod, R);
   { const g = 1.5 / S, t = less(x[1], x[0]), l = Math.hypot(...t) || 1; tube(s => at(s).map((v, i) => v + (2*s - 1) * g * t[i] / l), () => 0, rim, R + g); }      // a thin dark edge, so the bar's highlight doesn't fade into the page
@@ -585,7 +587,7 @@ function legend(E) {
 function draw() {
   const E = ELEMENTS[kind], three = !flat(), turns = E.dofs.includes('φ'), many = !!E.boxes, long = kind === 'beam' || kind === 'frame';
   const tall = fits(), wasBig = big; W = plot.clientWidth; big = full && !phone ? Math.min(2.5, Math.max(1, Math.min(W / 1000, $('stage').clientHeight / 620))) : 1; W /= big; if (big !== wasBig) document.documentElement.style.setProperty('--big', big); if (!full) padB = padR = 0; if (tour) { padB = tour.room; padR = 0; } H = full ? $('stage').clientHeight / big : phone ? wide ? tall : Math.round(Math.min(W * .95, tall * .5)) : Math.max(E.faces ? 440 : 320, Math.min(W * .7, 520));      // a solid needs more room on a phone, with two rows of buttons
-  padT = full && wide && tint ? 26 : 0; const w = W - padR, h = H - padB - padT; S = Math.min((w - 170) / (long ? 1.15 : 1.5), (h - (full ? hang ? 160 : 110 : long ? 130 : 170)) / (long ? full ? .62 : .78 : three ? 1.2 : 1.05)) * zoom;
+  padT = full && wide && (tint || tour) ? 26 : 0; const w = W - padR, h = H - padB - padT; S = Math.min((w - 170) / (long ? 1.15 : 1.5), (h - (full ? hang ? 160 : 110 : long ? 130 : 170)) / (long ? full ? .62 : .78 : three ? 1.2 : 1.05)) * zoom;
   if (phone) S = Math.min((w - (kind === 'frame' ? 170 : long ? 134 : 60)) / (long ? 1.02 : kind === 'spring' ? 1.95 : full && hang && !field ? .9 : 1.4), (h - (full && wide ? hang ? 44 : 64 : long ? 90 : 84)) / (full && wide && hang ? 1.4 : full && wide && !field && kind !== 'truss' ? long ? .62 : slim() ? .75 : kind === 'space' ? .9 : E.solid === 'tri' ? three ? 1.25 : 1.35 : three ? 1.15 : .88 : long ? .78 : E.solid === 'tri' ? three ? 1.36 : 1.27 : three ? 1.12 : 1.05)) * zoom;
   plot.setAttribute('viewBox', `0 0 ${W} ${H}`); plot.style.height = H * big + 'px';
   const c = Math.cos(yaw), s = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
@@ -599,7 +601,7 @@ function draw() {
   if (kind === 'spring' && moved) out += X.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5" stroke="var(--soft)" stroke-width="2" style="fill:var(--bg)"/>`).join('');
   out += E.solid ? (three ? solid() : area()) : DRAW[kind](); render();
   const blocks = E.nodes.map((_, n) => { const p = P(place(n)); return [p, p, 25]; }); if (kind === 'truss') blocks.push([P(place(0)), P(place(1)), 13]); if (pick !== null) for (const line of outline) for (let k = 1; k < line.length; k++) blocks.push([line[k - 1], line[k], 12]);
-  $('views').hidden = $('more').hidden = !three || field || full; $('undo').hidden = !full || !shifted(); $('ballrow').hidden = !E.faces || !gl || full; write('flag', tour ? [] : flags(E));
+  $('views').hidden = $('more').hidden = !three || field || full; $('undo').hidden = !full || !shifted(); $('eg').hidden = !full || W < 1000; $('ballrow').hidden = !E.faces || !gl || full; write('flag', tour ? [] : flags(E));
   $('flag').classList.toggle('tight', !!E.faces && W < 700 && !phone);      // below the Spheres buttons on a phone
   if (pick !== null || kind === 'truss') { const o = plot.getBoundingClientRect();      // labels also stay clear of the messages and buttons
     for (const e of $('stage').querySelectorAll('#flag span, #zoom button, #ballrow button' + (tint ? ', #key' : ''))) { const q = e.getBoundingClientRect(), h = q.height / 2 / big, y = (q.top - o.top) / big + h, x = (q.left - o.left) / big; if (h) blocks.push([[x + h, y], [Math.max(x + h, x + q.width / big - h), y], h + 12]); } }
@@ -674,10 +676,10 @@ function draw() {
 // In full screen, the slider sits in a strip under the drawing. More than three sliders go in a panel on the right, or in two columns on an upright phone.
 let was3 = ['', 0];      // the last size of the drawing, and how many sliders there were
 function dock(n) {
-  const nodes = $('nodes'), tall = W < 560, again = !mode && !!kept, many = (again ? was3[1] : n), side = many > 3 && !tall, show1 = n || again || hang || field || kind === 'truss', cols = tall ? n > 2 ? 2 : 1 : side ? H < 560 ? 2 : 1 : Math.max(1, n), set1 = (k, v) => nodes.style.setProperty(k, v);
-  const w = side ? H < 560 ? 390 : 230 : tall ? W - 24 : Math.min(W - 385, n > 1 || hang && field ? 680 : 520);
+  const nodes = $('nodes'), more = W < 1000 ? 0 : 92, tall = W < 560, again = !mode && !!kept, many = (again ? was3[1] : n), side = many > 3 && !tall, show1 = n || again || hang || field || kind === 'truss', cols = tall ? n > 2 ? 2 : 1 : side ? H < 560 ? 2 : 1 : Math.max(1, n), set1 = (k, v) => nodes.style.setProperty(k, v);
+  const w = side ? H < 560 ? 390 : 230 : tall ? W - 24 : Math.min(W - 385 - more, n > 1 || hang && field ? 680 : 520);
   nodes.hidden = !show1; nodes.classList.toggle('side', side); nodes.classList.toggle('tall', tall); nodes.classList.toggle('many', n > 3); nodes.classList.toggle('two', cols === 2 && n > 3);
-  $('again').hidden = !again; if (again) $('again').textContent = label(kept); set1('--c', cols); set1('--w', w + 'px'); set1('--mid', (tall ? W / 2 : Math.min(W / 2, W - 275 - w / 2)) + 'px'); set1('--low', tall ? '52px' : '6px');
+  $('again').hidden = !again; if (again) $('again').textContent = label(kept); set1('--c', cols); set1('--w', w + 'px'); set1('--mid', (tall ? W / 2 : Math.min(W / 2, W - 275 - more - w / 2)) + 'px'); set1('--low', tall ? '52px' : '6px');
   const size = W + ' ' + H, q = show1 ? nodes.getBoundingClientRect() : null; let b = q && !side ? q.height / big + (tall ? 60 : 12) : 0, c = q && side ? q.width / big + 20 : 0;
   if (again && was3[0] === size) { b = Math.max(b, padB); c = Math.max(c, padR); }      // the drawing stays put when the slider goes away
   was3 = [size, many]; if (Math.abs(b - padB) > 1 || Math.abs(c - padR) > 1) { padB = b; padR = c; draw(); }
@@ -685,7 +687,7 @@ function dock(n) {
 
 const thetaOf = p => (360 - p) % 360;            // the θ slider has 0° in the middle, and right turns the truss clockwise
 function show(k, keep) {      // a new element starts from its original shape. Only the color carries over, and the weight between the two bars.
-  piece = prior = kept = null;
+  halt(); piece = prior = kept = null;
   const same = c => /^[εγ]/.test(c) ? c.replace('′', '') : 'εx', before = tint ? same(ELEMENTS[kind].colors[tint - 1]) : null; kind = ELEMENTS[k] ? k : 'spring'; const E = ELEMENTS[kind];
   const fits = keep?.d?.length === E.nodes.length && keep.d.every(row => row.length === E.dofs.length);
   hang = !!E.hung && !!(keep ? keep.hang : hang); field = !!E.hung && !!(keep ? keep.field : hang && field); if (!keep) { swing = 90; load = hang ? load : .8; point(30); } if (keep) { lots = !!keep.lots; load = keep.load ?? load; }
@@ -704,7 +706,7 @@ function show(k, keep) {      // a new element starts from its original shape. O
   draw();
 }
 
-$('tabs').innerHTML = Object.entries(GROUPS).map(([g, list]) => `<div role="group" aria-label="${g}"><span>${g}</span>${list.map(k => `<button data-k="${k}">${ELEMENTS[k].name}</button>`).join('')}</div>`).join('') + '<select id="menu" aria-label="Element type"></select><button id="reset">Reset</button>';
+$('tabs').innerHTML = Object.entries(GROUPS).map(([g, list]) => `<div role="group" aria-label="${g}"><span>${g}</span>${list.map(k => `<button data-k="${k}">${ELEMENTS[k].name}</button>`).join('')}</div>`).join('') + '<select id="menu" aria-label="Element type"></select><aside id="acts"><button id="example">Example</button><button id="reset">Reset</button></aside>';
 $('menu').innerHTML = Object.entries(GROUPS).map(([g, list]) => `<optgroup label="${g}">${list.map(k => `<option value="${k}">${ELEMENTS[k].name}</option>`).join('')}</optgroup>`).join('');
 $('menu').addEventListener('change', e => { show(e.target.value); location.hash = kind; });
 $('more').addEventListener('click', () => { const on = $('stage').classList.toggle('open'); $('more').setAttribute('aria-expanded', on); });
@@ -717,31 +719,49 @@ function fill(on) {
 }
 $('full').addEventListener('click', () => { const on = !full, root = document.documentElement; fill(on);
   if (on) root.requestFullscreen?.()?.catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
+// Example and Reset move every node smoothly from wherever it is now. change() sets up where it ends. Touching anything stops it there.
+const wiggle = (a, b) => { d = ELEMENTS[kind].nodes.map(([x, y, z = 0]) => [a * (.3 * y + .9 * y * y) - 1.6 * b * y * (z + .3), 0, b * (.3 * y + .9 * y * y) + 1.6 * b * y * (x - .45)].slice(0, d[0].length)); };      // for elements whose sides can curve: the bottom stays put, a leans the top sideways, and b leans it front to back and twists it
+// One example of each element: its color button, how it deforms, and whether it is drawn as just a line. The demo's closing pictures show the same ones.
+const SMALL = { spring: [1, () => d = [[0], [.3]]], bar: [1, () => d = [[0], [.2]]], bar3: [1, () => d = [[0], [.2], [.16]]], truss: [1, () => d = [[0, 0], [.16, .09]]], beam: [0, () => d = [[0, 0], [.28, 0]], true], frame: [0, () => d = [[0, 0, 0], [-.2, .24, -.55]], true], space: [0, () => d = [[0, 0, 0, 0, 0, 0], [0, .22, .25, 0, 0, -.5]], true],
+  triangle: [3, () => d = [[0, 0], [0, 0], [.2, 0]]], lst: [3, () => wiggle(.21, 0)], q4: [1, () => deform('Squeeze', [.12])], q8: [1, () => deform('Squeeze', [.12])], tetrahedron: [4, () => d = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [.22, 0, 0]]], tet10: [4, () => wiggle(.19, .07)], brick8: [4, () => deform('Shear', [.2])], brick20: [1, () => deform('Squeeze', [.14])] };
+function halt() { if (moving) { cancelAnimationFrame(moving); moving = 0; glow = 1; mode = null; } }
+function glide(change) {
+  halt(); const from = { d: d.map(q => [...q]), turned, load, tint }; change(); const to = { d, spin, turned, load }, color = tint !== from.tint, w = spin || from.turned.some(v => v) ? d[0].length === 2 || kind === 'frame' ? 2 : 3 : 0;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return draw();
+  let t0; const go = now => { t0 ??= now - 16; const t = Math.min(1, (now - t0) / 900), e = t * t * (3 - 2*t), mix = (a, b) => a + (b - a) * e; moving = 0; glow = 1;
+    if (t >= 1) { ({ d, spin, turned, load } = to); return draw(); }
+    load = mix(from.load, to.load); d = hang ? weight() : to.d.map((q, n) => q.map((v, i) => mix(from.d[n][i], v))); turned = to.turned.map((v, i) => mix(from.turned[i], v)); spin = w ? turnBy(...turned, w) : null;
+    glow = color ? e : 1; draw(); moving = requestAnimationFrame(go); };
+  moving = requestAnimationFrame(go);
+}
+function example() {
+  const [color, move] = SMALL[kind]; glide(() => { if (hang) load = .8; else { mode = pick = spin = last = null; turned = [0, 0, 0]; move(); } if (hang) d = weight(); if (gl && !(bare && kind !== 'truss')) tint = color || 1; });
+}
+for (const t of ['pointerdown', 'click', 'input']) document.addEventListener(t, halt, true);
 // Reset in full screen: back to the original shape, with the slider in the middle, ready to use again
-$('undo').addEventListener('click', () => { const m = mode || kept; if (hang) load = 0; if (m) deform(m, amt.map(() => 0)); else { d = zero(kind); spin = pick = null; turned = [0, 0, 0]; } draw(); });
+$('undo').addEventListener('click', () => glide(() => { const m = mode || kept; if (hang) load = 0; if (m) deform(m, amt.map(() => 0)); else { d = zero(kind); spin = pick = null; turned = [0, 0, 0]; } }));
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !tour) fill(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && full && !tour && pick === null && !document.fullscreenElement) fill(false); });
-addEventListener('resize', () => { if (full) draw(); });
-$('tabs').addEventListener('click', e => { const k = e.target.dataset.k; if (k) { if (k !== kind) { show(k); location.hash = k; } } else if (e.target.id === 'reset') { d = zero(kind); if (hang) load = 0; mode = spin = last = null; turned = [0, 0, 0]; draw(); } });
+addEventListener('resize', () => { if (tour) measure(); if (full) draw(); });
+$('tabs').addEventListener('click', e => { const k = e.target.dataset.k; if (k) { if (k !== kind) { show(k); location.hash = k; } } else if (e.target.id === 'example') example(); else if (e.target.id === 'reset') glide(() => { d = zero(kind); if (hang) load = 0; mode = spin = last = null; turned = [0, 0, 0]; }); });
+$('eg').addEventListener('click', () => example());
 // ---- The tour, for a link ending in #demo ----
 // Each scene: how many seconds, the caption, the link that opens the same thing in the app, how to set it up, and what moves as t goes from 0 to 1. still: the moment to show when the device asks for less motion
 const ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2*t); }, pose = (k, color) => { kind = k; d = zero(k); tint = gl ? color : 0; bare = hang = field = lots = false; mode = pick = spin = piece = prior = null; turned = [0, 0, 0]; home(); };
-// A smooth wiggle for the elements whose sides can curve. a leans the top over in an arc, b bows the element up and sideways.
-const wiggle = (a, b) => { d = ELEMENTS[kind].nodes.map(([x, y, z = 0]) => [a * (.3 * y + .9 * y * y), b * (1 - 4 * (x - .5) ** 2) * (1 - y), b * (2 * y * y - x * y)].slice(0, d[0].length)); };
+const wave = (t, a, b) => ease((t - a) / (b - a));
 const SCENES = [
-  { time: 5.5, say: '', go: 'tet10&color=gxy', still: .2, set: () => { pose('tet10', 4); zoom *= phone ? 1.1 : .88; oy = phone ? 0 : 12; }, move: t => { const g = 4 * Math.PI * t; wiggle(.36 * Math.sin(g), .2 * Math.sin(g + .9) - .2 * Math.sin(.9) * (1 - t)); yaw = -.75 + .8 * t; } },
-  { time: 6.5, say: 'A beam in bending. One side stretches while the other side is compressed.', go: 'beam&color=ex&bend=.36', still: .75, set: () => pose('beam', 1), move: t => deform('Bend', [-.55 * Math.sin(2 * Math.PI * ease(t))]) },
-  { time: 9, say: 'A bar hanging under its own weight. Swing the arrows sideways and they draw the displacement field.', go: 'bar3&hang&arrows&color=ex', still: .7, set: () => { pose('bar3', 1); hang = field = true; swing = load = 0; home(); }, move: t => { load = ease(t / .28); d = weight(); swing = 90 * (ease((t - .34) / .22) - ease((t - .78) / .18)); } },
-  { time: 6, say: 'A 6-node triangle in shear. Its edges can curve.', go: 'lst&color=gxy&shear=.15', still: .2, set: () => pose('lst', 3), move: t => wiggle(.25 * Math.sin(4 * Math.PI * ease(t)), 0) },
-  { time: 7.5, say: 'The same squeeze on two elements. The Q4’s edges can’t curve, so it shows shear that isn’t there in pure bending.', go: 'q8&color=gxy&squeeze=.15', still: .5, set: () => pose('q8', 3), move: t => pair(.15 * (t < .7 ? ease(t / .4) : 1 - .999 * ease((t - .7) / .3))) },
-  { time: 7.5, say: 'A 20-node brick bending, with the strain at points inside it.', go: 'brick20&color=ex&squeeze=.15', still: .35, set: () => pose('brick20', 1), move: t => { deform('Squeeze', [.15 * (1 - Math.cos(2 * Math.PI * ease(t / .9) * 1.5)) / 2 ]); yaw = -.5 + .95 * Math.sin(Math.PI * ease(t)); } }
+  { time: 5.5, say: [''], go: 'tet10&color=gxy', still: .2, set: () => { pose('tet10', 4); zoom *= phone ? 1.1 : .88; oy = phone ? 0 : 12; }, move: t => { const g = 4 * Math.PI * t; wiggle(.34 * Math.sin(g), .15 * Math.cos(g) * ease(5 * t)); yaw = -.75 + .8 * t; } },
+  { time: 13, say: ['A 2D frame element. Each node can move in x, move in y, and rotate.', 'In bending, one side stretches while the other is compressed.'], next: .63, go: 'frame&color=ex&bend=.36', still: .9, own: true, set: () => { pose('frame', 0); bare = true; pick = 1; },
+    move: t => { const a = wave(t, .05, .21) - wave(t, .42, .58), f = ease((t - .6) / .05) * Math.sin(2 * Math.PI * (t - .6) / .28);
+      if (t < .6) { d = [[0, 0, 0], [-.22 * a, .27 * a, -.58 * Math.sin(2 * Math.PI * wave(t, .23, .41))]]; pick = 1; draw(); } else { deform('Bend', [-.5 * f]); section(wave(t, .64, .8)); } } },
+  { time: 11.5, say: ['A 3-node bar element with a quadratic displacement field, hanging under its own weight.'], go: 'bar3&hang&arrows&color=ex', still: .4, set: () => { pose('bar3', 1); hang = field = true; swing = load = 0; home(); }, move: t => { load = ease(t / .16); d = weight(); swing = 90 * (wave(t, .18, .3) - wave(t, .42, .54)); piece = t < .58 ? null : Math.min(12, 1 + Math.floor((t - .58) / .027)); } },
+  { time: 5.5, say: ['A 6-node triangle in shear. Its edges can curve.'], go: 'lst&color=gxy&shear=.15', still: .2, set: () => pose('lst', 3), move: t => wiggle(.25 * Math.sin(4 * Math.PI * ease(t)), 0) },
+  { time: 7.5, say: ['The same squeeze on two elements. The Q4’s edges can’t curve, so it shows shear that isn’t there in pure bending.'], go: 'q8&color=gxy&squeeze=.15', still: .5, own: true, set: () => pose('q8', 3), move: t => pair(.15 * (t < .7 ? ease(t / .4) : 1 - .999 * ease((t - .7) / .3))) },
+  { time: 10, say: ['A 20-node brick bending, with the strain at points inside it.'], go: 'brick20&color=ex&squeeze=.15&many', still: .9, own: true, set: () => pose('brick20', 1), move: t => { deform('Squeeze', [.15 * (1 - Math.cos(5 * Math.PI * t)) / 2]); yaw = -.5 + .95 * Math.sin(Math.PI * t); spheres(wave(t, .4, .68)); } }
 ];
-// The closing screen: a small picture of each element, slightly deformed. Each has its color button and how it deforms.
-const SMALL = { spring: [1, () => d = [[0], [.3]]], bar: [1, () => d = [[0], [.22]]], bar3: [1, () => d = [[0], [.24], [.18]]], truss: [1, () => d = [[0, 0], [.16, .09]]], beam: [1, () => deform('Bend', [-.5])], frame: [1, () => d = [[0, 0, 0], [.1, .3, 0]]], space: [2, () => d = [[0, 0, 0, 0, 0, 0], [0, .12, 0, 1.1, 0, .2]]],
-  triangle: [3, () => d = [[0, 0], [0, 0], [.2, 0]]], lst: [3, () => wiggle(.3, 0)], q4: [1, () => deform('Squeeze', [.12])], q8: [1, () => deform('Squeeze', [.12])], tetrahedron: [4, () => d = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [.22, 0, 0]]], tet10: [4, () => wiggle(.34, .12)], brick8: [4, () => deform('Shear', [.2])], brick20: [1, () => deform('Squeeze', [.14])] };
 $('thumbs').innerHTML = Object.entries(GROUPS).map(([g, list]) => `<section style="--k:${list.length}"><h2>${g}</h2><div role="group" aria-label="${g}">${list.map(k => `<button data-k="${k}"><span><canvas></canvas><svg aria-hidden="true"></svg></span>${ELEMENTS[k].name.replace(' rectangle', '').replace('tetrahedron', 'tet')}</button>`).join('')}</div></section>`).join('');
 function picture(b) {                          // draws one element out of sight and copies it to its button
-  const [color, move] = SMALL[b.dataset.k]; pose(b.dataset.k, color); move(); draw(); zoom *= 190 / S; draw();
+  const [color, move, line1] = SMALL[b.dataset.k]; pose(b.dataset.k, color); bare = !!line1; move(); draw(); zoom *= 190 / S; draw();
   const p = d.map((_, n) => P(place(n))), lo = [0, 1].map(i => Math.min(...p.map(q => q[i])) - .17 * S), hi = [0, 1].map(i => Math.max(...p.map(q => q[i])) + .17 * S);
   const w = Math.max(hi[0] - lo[0], (hi[1] - lo[1]) * 4 / 3, 1.2 * S), h = w * .75, x = (lo[0] + hi[0] - w) / 2, y = (lo[1] + hi[1] - h) / 2, g = $('gl'), c = b.querySelector('canvas'), v = b.querySelector('svg'), k = g.width / W;
   v.setAttribute('viewBox', `${x} ${y} ${w} ${h}`); v.innerHTML = plot.innerHTML; v.querySelectorAll('[data-h$="φ"]').forEach(e => { e.previousElementSibling.remove(); e.remove(); }); v.querySelectorAll('.triad,[r="5"],[stroke="transparent"],[fill="transparent"]').forEach(e => e.remove());
@@ -749,32 +769,45 @@ function picture(b) {                          // draws one element out of sight
 }
 function finish() {                            // one picture per screen refresh, then all of them appear together
   const todo = [...$('thumbs').querySelectorAll('button:not(.done)')], it = tour; fade(0); document.documentElement.classList.add('ended'); $('tourbar').hidden = true;
-  const go = () => { if (tour !== it) return; const b = todo.shift(); if (b) { picture(b); b.classList.add('done'); tour.frame = requestAnimationFrame(go); } else $('tourend').hidden = false; }; go();
+  const go = () => { if (tour !== it) return; const b = todo.shift(); if (b) { picture(b); b.classList.add('done'); tour.frame = requestAnimationFrame(go); } else { pose('tet10', 4); wiggle(.34, .1); oy = 12; draw(); fade(.13); $('tourend').hidden = false; } }; go();      // the opening tetrahedron stays behind the pictures, very faint
 }
 const mark = (k, text) => { const p = P([.5, .6]); return `<g class="axes"><text x="${p[0]}" y="${p[1] - 24}" text-anchor="middle" style="font:600 18px system-ui,sans-serif">${text}</text></g>`; };
+function copy() { const c = $('gl2'), g = $('gl'), p = $('plot2'); p.setAttribute('viewBox', plot.getAttribute('viewBox')); p.style.height = plot.style.height; p.innerHTML = plot.innerHTML; c.width = g.width; c.height = g.height; if (gl) c.getContext('2d').drawImage(g, 0, 0); }
+function clear() { $('gl2').width = 1; $('plot2').innerHTML = ''; $('stage').style.removeProperty('--mix'); $('key').style.opacity = ''; $('stage').classList.remove('mixing'); }
+function section(m) {                          // the frame as a line, with its cross section and color fading in on top while it moves
+  bare = m < 1; tint = 0; if (!gl) return draw(); if (m <= 0 || m >= 1) { clear(); tint = m >= 1 ? 1 : 0; return draw(); }
+  bare = false; tint = 1; draw(); copy(); $('stage').style.setProperty('--mix', m); bare = true; tint = 0; draw(); bare = false; tint = 1; legend(ELEMENTS[kind]); $('key').style.opacity = m;
+}
+function spheres(m) {                          // the few spheres fade out while the many fade in
+  lots = m >= 1; if (!gl || m <= 0 || m >= 1) { clear(); return draw(); }
+  const c = $('gl2'), g = $('gl'), x = c.getContext('2d'); draw(); c.width = g.width; c.height = g.height; x.globalAlpha = 1 - m; x.drawImage(g, 0, 0); lots = true; draw(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = m; x.drawImage(g, 0, 0); $('stage').classList.add('mixing');
+}
 function pair(a) {                             // the Q4 and the Q8 together: the Q4 is drawn first and copied to a second layer
   const tall = W < 560, h = H - padB - 44, s = tall ? Math.min((W - 50) / 1.32, (h / 2 - 48) / .74) : Math.min((W / 2 - 50) / 1.32, (h - 60) / .8); zoom = s / (S / zoom);
   const side = (k, q) => { kind = k; ox = tall ? 0 : q * W / 4; oy = 22 + (tall ? q * h / 4 : 0) + 8; deform('Squeeze', [a]); draw(); plot.innerHTML += mark(k, k === 'q4' ? 'Q4' : 'Q8'); };
-  side('q4', -1); const c = $('gl2'), g = $('gl'), p = $('plot2'); p.setAttribute('viewBox', plot.getAttribute('viewBox')); p.style.height = plot.style.height; p.innerHTML = plot.innerHTML; c.width = g.width; c.height = g.height; if (gl) c.getContext('2d').drawImage(g, 0, 0);
+  side('q4', -1); copy();
   side('q8', 1);
+}
+function measure() {                           // room under the drawing for the scene's longest caption, so that the drawing doesn't shift when the caption changes
+  const s = SCENES[tour.k], e = $('tourtext'); if (!s || $('tourbar').hidden) return; tour.room = Math.max(...s.say.map(q => { e.textContent = q; return $('tourbar').getBoundingClientRect().height / big + 6; })); e.textContent = s.say[0];
 }
 const fade = v => $('stage').style.setProperty('--fade', v);
 function play() {
   if (tour) cancelAnimationFrame(tour.frame); else fill(true); document.documentElement.classList.add('touring'); $('tour').hidden = false; $('tourend').hidden = true; $('tourbar').hidden = false; document.documentElement.classList.remove('ended');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; tour = { k: -1, t: 0, was: 0, room: 100, frame: 0 }; next();
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; halt(); tour = { k: -1, t: 0, was: 0, room: 100, frame: 0 }; next();
   function next() {
-    const s = SCENES[++tour.k]; $('gl2').width = 1; $('plot2').innerHTML = '';
+    const s = SCENES[++tour.k]; clear();
     if (!s) { tour.k = SCENES.length - 1; return finish(); }
-    $('tourtext').textContent = s.say; $('tourtext').hidden = !s.say; tour.t = 0; fade(0); tour.room = $('tourbar').getBoundingClientRect().height / big + 6; s.set(); draw(); tour.frame = requestAnimationFrame(step);
+    $('tourtext').hidden = !s.say[0]; tour.t = 0; fade(0); measure(); s.set(); draw(); tour.frame = requestAnimationFrame(step);
   }
   function step(now) {                         // counts only the time that the page is showing
     const s = SCENES[tour.k]; tour.t += Math.min(.1, tour.was ? (now - tour.was) / 1000 : 0); tour.was = now; if (tour.t >= s.time) return next();
-    tour.room = $('tourbar').getBoundingClientRect().height / big + 6; s.move(calm ? s.still : tour.t / s.time); if (s.go[0] !== 'q') draw(); fade(Math.min(1, tour.t / .4, (s.time - tour.t) / .4)); tour.frame = requestAnimationFrame(step);
+    const t = calm ? s.still : tour.t / s.time, say = s.say[+(t > s.next)]; if ($('tourtext').textContent !== say) $('tourtext').textContent = say; s.move(t); if (!s.own) draw(); fade(Math.min(1, tour.t / .4, (s.time - tour.t) / .4)); tour.frame = requestAnimationFrame(step);
   }
 }
-function stop() { cancelAnimationFrame(tour.frame); tour = null; $('gl2').width = 1; $('plot2').innerHTML = ''; $('tour').hidden = true; document.documentElement.classList.remove('touring', 'ended'); fade(1); mode = null; show(kind); fill(false); }
+function stop() { cancelAnimationFrame(tour.frame); tour = null; clear(); $('tour').hidden = true; document.documentElement.classList.remove('touring', 'ended'); fade(1); mode = null; show(kind); fill(false); }
 const explore = () => { const go = SCENES[tour.k].go; stop(); location.hash = go; visit(); };      // opens the scene that was playing, with all the controls
-$('explore').addEventListener('click', explore); $('thumbs').addEventListener('click', e => { const k = e.target.closest('button')?.dataset.k; if (k) { stop(); tint = 0; show(k); location.hash = k; } }); $('replay').addEventListener('click', play);
+$('explore').addEventListener('click', explore); $('thumbs').addEventListener('click', e => { const k = e.target.closest('button')?.dataset.k; if (k) { const [color, move, line1] = SMALL[k]; stop(); show(k); bare = !!line1; tint = gl ? color : 0; move(); draw(); location.hash = k; } });      // the same shape, color and view as the picture $('replay').addEventListener('click', play);
 let lit = 0; $('tour').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; clearTimeout(lit); $('explore').classList.add('lit'); lit = setTimeout(() => $('explore').classList.remove('lit'), 1000); });      // a stray touch only points out the button
 addEventListener('keydown', e => { if (e.key === 'Escape' && tour) explore(); });
 
@@ -784,7 +817,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && tour) explore(); })
 //   demo, on its own: the tour
 //   theta: the truss's angle. thick, hang, weight, arrows, swing, many, full, and view=x, y or z
 function visit() {
-  if (/^#demo\b/i.test(location.hash)) { if (!d) show('beam'); return play(); }
+  halt(); if (/^#demo\b/i.test(location.hash)) { if (!d) show('beam'); return play(); }
   if (tour) stop();
   let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) { /* a broken link still opens its element */ }
   const [k, ...rest] = h.split('&'), set1 = new Map(rest.filter(Boolean).map(q => { const [a, b = ''] = q.split('='); return [a.trim().toLowerCase(), b.trim()]; })), n = key => { const v = parseFloat(set1.get(key)); return Number.isFinite(v) ? v : null; };
