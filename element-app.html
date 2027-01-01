@@ -16,7 +16,7 @@ nav{display:grid;gap:8px;position:relative}nav>div,.row{display:flex;flex-wrap:w
 p{margin:12px 0;color:var(--soft);max-width:80ch;min-height:3em}
 main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px 32px;align-items:start}
 #stage{position:relative;margin-top:8px;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#zoom{position:absolute;right:4px;bottom:4px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 24px;max-width:calc(100% - 90px);padding:2px;pointer-events:none}#zoom>div{display:flex;gap:6px;pointer-events:auto}#zoom button{min-width:44px;height:44px;font-size:20px}#zoom #fit,#zoom #full,#views button{font-size:15px}
+#zoom{position:absolute;right:4px;bottom:4px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 24px;max-width:calc(100% - 90px);padding:2px;pointer-events:none}#zoom>div{display:flex;gap:6px;pointer-events:auto}#zoom button{min-width:44px;height:44px;font-size:20px}#zoom #fit,#zoom #full,#zoom #undo,#views button{font-size:15px}
 #say,#means{margin:0;min-height:1.5em;width:100%;max-width:none;padding-left:84px;color:var(--ink)}
 #flag{position:absolute;left:84px;top:4px;display:grid;gap:5px;justify-items:start;width:max-content;max-width:calc(100% - 88px);pointer-events:none}#flag span{background:light-dark(#fff2a8,#574a10);border:1px solid light-dark(#e3c94f,#8a7825);border-radius:8px;padding:5px 12px;font-size:17px;line-height:1.35}#flag.tight{top:66px}#flag i{font-family:Georgia,serif}#flag sub{line-height:0}#means i{font-family:Georgia,serif;line-height:0}#means sub{line-height:0}
 #nope{position:absolute;z-index:3;max-width:min(300px,90%);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .3s}#nope.on{opacity:1}#ask{user-select:none;-webkit-user-select:none;touch-action:none}
@@ -52,7 +52,7 @@ input:is([data-n],[data-a],#th){background:linear-gradient(var(--soft),var(--sof
 .phone #in,.phone #out,.phone #ask,.phone #views,.phone #ballrow{display:none}.phone #more{display:block}.phone #zoom button{min-width:44px;height:36px;padding:0 10px;font-size:15px}
 .phone .open #views{display:flex;position:absolute;right:2px;bottom:46px}.phone .open #ballrow{display:flex;top:auto;bottom:94px;right:6px;gap:6px}.phone .open #views button{height:40px}.phone #ballrow #zoomnote{top:-24px}.phone .open #views,.phone .open #ballrow{background:var(--bg);padding:4px;border-radius:8px}
 .wide body{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:16px;align-content:start;padding:0 12px 16px 0}.wide body>*,.wide #kindrow,.wide #tryrow,.wide #nodes,.wide p{grid-column:2}.wide #stage{grid-column:1;grid-row:1/span 30;top:0;margin:0;align-self:start;border:0;border-right:1px solid var(--rule)}.wide #kindrow,.wide #tryrow{margin-left:0;padding-left:0}
-.full body{overflow:hidden}.full :is(nav,#color,body p,footer,#in,#out,#ask){display:none!important}.full #stage{position:fixed!important;inset:0;z-index:50;margin:0!important;border:0!important;background:var(--bg)}.full svg{touch-action:none}
+.full body{overflow:hidden}.full :is(nav,#color,body p,footer,#in,#out,#ask){display:none!important}#again{display:none}.full #again{display:block;margin:0 auto;padding:0 20px;font-weight:600}.full .side #again{margin:0 0 0 auto}.full #stage{position:fixed!important;inset:0;height:100%;align-self:stretch!important;z-index:50;margin:0!important;border:0!important;background:var(--bg)}.full svg{touch-action:none}
 .full :is(fieldset[data-n],#each,#pick,#nodes small,#amounts legend){display:none!important}.full :is(#key,#flag,#zoom,#nodes){zoom:var(--big,1)}.full #nope{font-size:calc(15px*var(--big,1))}
 .full #nodes{position:fixed;z-index:51;display:flex;gap:28px;align-items:start;margin:0;left:calc(var(--mid) - var(--w)/2);width:var(--w);bottom:calc(var(--low) + env(safe-area-inset-bottom));background:var(--bg);border-radius:8px}.full #nodes>fieldset{flex:1}.full #amounts{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:0 28px}.full .amount{margin:0}.full #nodes .amount div{font-size:15px;color:var(--ink)}
 .full #nodes.side{left:auto;right:8px;width:var(--w);top:8px;bottom:auto}.full #nodes.tall{flex-direction:column;align-items:stretch;gap:4px}.full .many .amount div{margin-right:0!important;font-size:13px!important}.full .many b span{display:none}.full .two .amount div{font-size:11.5px!important}.full .many #amounts{gap:0 20px}.full .side .amount{margin:3px 0}
@@ -67,13 +67,13 @@ footer{margin-top:24px;color:var(--soft);font-size:13px}.phone footer{order:99}.
 <p id="means" aria-live="polite"></p>
 <div class="row" id="tryrow"><span>Try</span><div class="row" id="modes" role="group" aria-label="Deform the element"></div></div>
 <p id="say" aria-live="polite"></p></div>
-<div id="stage"><div class="row" id="ballrow"><span>Spheres</span><div class="row" id="balls" role="group" aria-label="Spheres"><button data-m="0">Few</button><button data-m="1">Many</button></div><small id="zoomnote">Zoom in to see the lines</small></div><div id="flag"></div><canvas id="gl" aria-hidden="true"></canvas><svg id="plot" role="img" aria-label="The element, updated by the sliders"></svg><div id="zoom"><div id="views" role="group" aria-label="View"><button>3D</button><button aria-label="Look along x">X</button><button aria-label="Look along y">Y</button><button aria-label="Look along z">Z</button></div><div><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="more" aria-expanded="false">View</button><button id="full">Full screen</button><button id="fit" aria-label="Reset the view">Fit</button><button id="ask" aria-label="Mouse controls" aria-describedby="help">?</button></div></div><div id="help" role="tooltip" hidden></div><div id="nope" role="status"></div></div><p id="about"></p><p id="touch"></p></section><div id="nodes"></div></main>
+<div id="stage"><div class="row" id="ballrow"><span>Spheres</span><div class="row" id="balls" role="group" aria-label="Spheres"><button data-m="0">Few</button><button data-m="1">Many</button></div><small id="zoomnote">Zoom in to see the lines</small></div><div id="flag"></div><canvas id="gl" aria-hidden="true"></canvas><svg id="plot" role="img" aria-label="The element, updated by the sliders"></svg><div id="zoom"><div id="views" role="group" aria-label="View"><button>3D</button><button aria-label="Look along x">X</button><button aria-label="Look along y">Y</button><button aria-label="Look along z">Z</button></div><div><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="more" aria-expanded="false">View</button><button id="full">Full screen</button><button id="undo" hidden>Reset</button><button id="fit" aria-label="Reset the view">Fit</button><button id="ask" aria-label="Mouse controls" aria-describedby="help">?</button></div></div><div id="help" role="tooltip" hidden></div><div id="nope" role="status"></div></div><p id="about"></p><p id="touch"></p></section><div id="nodes"></div></main>
 <footer>© 2027 Jeffrey Knutsen. All rights reserved.</footer>
 <script>addEventListener('DOMContentLoaded', () => {
 const $ = id => document.getElementById(id), plot = $('plot');
 // A small screen gets a compact layout: the drawing stays in view on top (or on the left, sideways), and the controls scroll. The class names switch the styles.
 let phone = false, wide = false, full = false;      // full: only the drawing shows, with the slider of the Try button that is on
-let big = 1, padB = 0, padR = 0, kept = null;      // big: how much larger everything is drawn on a large screen. padB, padR: room for that slider, below or to the right. kept: its button, also after a node is dragged
+let big = 1, padT = 0, padB = 0, padR = 0, kept = null;      // big: how much larger everything is drawn on a large screen. padB, padR: room for that slider, below or to the right. kept: its button, so that the slider can come back after a node is dragged
 const fits = () => { const w = innerWidth, t = matchMedia('(pointer: coarse)').matches, h = $('ruler').offsetHeight || innerHeight; phone = w <= 700 || t && h <= 500; wide = phone && w > h && w > 560; document.documentElement.classList.toggle('phone', phone); document.documentElement.classList.toggle('wide', wide); return h; };
 
 // ---- The elements. X: undeformed corner nodes. dofs: what each node can do. One slider is made per degree of freedom. ----
@@ -314,7 +314,7 @@ function P(p) {
   const q = p.slice(0, right.length).map((x, i) => x - focus()[i]);
   return [midX() + ox + S * dot(q, right), midY() + oy - S * dot(q, up)];
 }
-const midX = () => (W - padR) / 2, midY = () => (H - padB) / 2;
+const midX = () => (W - padR) / 2, midY = () => (H - padB + padT) / 2;
 
 // ---- 3D graphics and smooth color: a canvas under the drawing, with exactly the same view ----
 let gl = null;
@@ -570,8 +570,8 @@ const write = (id, list) => { const t = list.map(t => `<span>${t.replace(/([εγ
 function draw() {
   const E = ELEMENTS[kind], three = !flat(), turns = E.dofs.includes('φ'), many = !!E.boxes, long = kind === 'beam' || kind === 'frame';
   const tall = fits(), wasBig = big; W = plot.clientWidth; big = full && !phone ? Math.min(2.5, Math.max(1, Math.min(W / 1000, $('stage').clientHeight / 620))) : 1; W /= big; if (big !== wasBig) document.documentElement.style.setProperty('--big', big); if (!full) padB = padR = 0; H = full ? $('stage').clientHeight / big : phone ? wide ? tall : Math.round(Math.min(W * .95, tall * .5)) : Math.max(E.faces ? 440 : 320, Math.min(W * .7, 520));      // a solid needs more room on a phone, with two rows of buttons
-  const w = W - padR, h = H - padB; S = Math.min((w - 170) / (long ? 1.15 : 1.5), (h - (full ? hang ? 160 : 110 : long ? 130 : 170)) / (long ? full ? .62 : .78 : three ? 1.2 : 1.05)) * zoom;
-  if (phone) S = Math.min((w - (kind === 'frame' ? 170 : long ? 134 : 60)) / (long ? 1.02 : kind === 'spring' ? 1.95 : full && hang && !field ? .9 : 1.4), (h - (long ? 90 : 84)) / (long ? .78 : E.solid === 'tri' ? three ? 1.36 : 1.27 : three ? 1.12 : 1.05)) * zoom;
+  padT = full && wide && tint ? 26 : 0; const w = W - padR, h = H - padB - padT; S = Math.min((w - 170) / (long ? 1.15 : 1.5), (h - (full ? hang ? 160 : 110 : long ? 130 : 170)) / (long ? full ? .62 : .78 : three ? 1.2 : 1.05)) * zoom;
+  if (phone) S = Math.min((w - (kind === 'frame' ? 170 : long ? 134 : 60)) / (long ? 1.02 : kind === 'spring' ? 1.95 : full && hang && !field ? .9 : 1.4), (h - (full && wide ? hang ? 44 : 64 : long ? 90 : 84)) / (full && wide && hang ? 1.4 : full && wide && !field && kind !== 'truss' ? long ? .62 : slim() ? .75 : kind === 'space' ? .9 : E.solid === 'tri' ? three ? 1.25 : 1.35 : three ? 1.15 : .88 : long ? .78 : E.solid === 'tri' ? three ? 1.36 : 1.27 : three ? 1.12 : 1.05)) * zoom;
   plot.setAttribute('viewBox', `0 0 ${W} ${H}`); plot.style.height = H * big + 'px';
   const c = Math.cos(yaw), s = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
   right = three ? [c, 0, -s] : [1, 0]; up = three ? [-s*sp, cp, -c*sp] : [0, 1];
@@ -584,7 +584,7 @@ function draw() {
   if (kind === 'spring' && moved) out += X.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5" stroke="var(--soft)" stroke-width="2" style="fill:var(--bg)"/>`).join('');
   out += E.solid ? (three ? solid() : area()) : DRAW[kind](); render();
   const blocks = E.nodes.map((_, n) => { const p = P(place(n)); return [p, p, 25]; }); if (kind === 'truss') blocks.push([P(place(0)), P(place(1)), 13]); if (pick !== null) for (const line of outline) for (let k = 1; k < line.length; k++) blocks.push([line[k - 1], line[k], 12]);
-  $('views').hidden = $('more').hidden = !three || field || full; $('ballrow').hidden = !E.faces || !gl || full; write('flag', flags(E));
+  $('views').hidden = $('more').hidden = !three || field || full; $('undo').hidden = !full || !shifted(); $('ballrow').hidden = !E.faces || !gl || full; write('flag', flags(E));
   $('flag').classList.toggle('tight', !!E.faces && W < 700 && !phone);      // below the Spheres buttons on a phone
   if (pick !== null || kind === 'truss') { const o = plot.getBoundingClientRect();      // labels also stay clear of the messages and buttons
     for (const e of $('stage').querySelectorAll('#flag span, #zoom button, #ballrow button' + (tint ? ', #key' : ''))) { const q = e.getBoundingClientRect(), h = q.height / 2 / big, y = (q.top - o.top) / big + h, x = (q.left - o.left) / big; if (h) blocks.push([[x + h, y], [Math.max(x + h, x + q.width / big - h), y], h + 12]); } }
@@ -651,18 +651,22 @@ function draw() {
   $('pick')?.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', sel === n));
   $('zoomnote').hidden = !lots || faded >= .5; $('swing').hidden = !field; $('sw').value = 90 - swing; $('aim').hidden = kind !== 'truss'; $('aim').style.opacity = shifted() ? .4 : 1; if (thetaOf(+$('th').value) !== theta) $('th').value = theta > 180 ? 360 - theta : -theta; $('tho').textContent = theta + '°';
   $('each').hidden = hang || crowd || !(mode || E.boxes); $('each').classList.toggle('ruled', !!mode || kind === 'truss');
-  const md = mode || (full ? kept : null), T = md && TRY[md].s(E), key = md ? kind + md : ''; $('amounts').hidden = !md;
+  const md = mode, T = md && TRY[md].s(E), key = md ? kind + md : ''; $('amounts').hidden = !md;
   if ($('amounts').dataset.key !== key) { $('amounts').dataset.key = key; $('amounts').innerHTML = md ? `<legend>${label(md)}</legend>` + T.map(([name, max, lo, hi, unit], i) => `<div class="amount">${name ? `<b>${name.replace('Rotate the whole element', 'Rotate<span> the whole element</span>')}</b>` : ''}<label for="a${i}"><input type="range" id="a${i}" data-a="${i}" data-key="${unit === '°' ? 1 : .01}" min="${-max}" max="${max}" step="${unit === '°' ? .1 : .0005}" aria-label="${name || label(md)}"><output id="ao${i}"></output></label><div><span>${lo}</span><span>${hi}</span></div></div>`).join('') + `<small>${movers(E, md)}</small>` : ''; }
   T?.forEach((q, i) => { const e = $('a' + i), v = q[4] === '°' ? -amt[i] : amt[i]; if (+e.value !== v) e.value = v; $('ao' + i).textContent = q[4] ? (amt[i] < 0 ? '−' : '') + Math.round(Math.abs(amt[i]) * (q[4] === '%' ? 100 : 1)) + q[4] : num(amt[i]); });
   d.forEach((row, n) => row.forEach((v, i) => { const e = $(`d${n}-${i}`); if (+e.value !== v) e.value = v; $(`o${n}-${i}`).textContent = num(v); }));
   if (full) dock(T ? T.length : 0);
 }
 // In full screen, the slider sits in a strip under the drawing. More than three sliders go in a panel on the right, or in two columns on an upright phone.
+let was3 = ['', 0];      // the last size of the drawing, and how many sliders there were
 function dock(n) {
-  const box = $('nodes'), tall = W < 560, side = n > 3 && !tall, show1 = n || hang || field || kind === 'truss', cols = tall ? n > 2 ? 2 : 1 : side ? H < 560 ? 2 : 1 : Math.max(1, n), set1 = (k, v) => box.style.setProperty(k, v);
-  box.hidden = !show1; box.classList.toggle('side', side); box.classList.toggle('tall', tall); box.classList.toggle('many', n > 3); box.classList.toggle('two', cols === 2 && n > 3); set1('--c', cols); set1('--w', (side ? H < 560 ? 390 : 230 : tall ? W - 24 : Math.min(W - 400, n > 1 || hang && field ? 680 : 520)) + 'px'); set1('--mid', W / 2 + 'px'); set1('--low', tall ? '52px' : '6px');
-  const q = show1 ? box.getBoundingClientRect() : null, b = q && !side ? q.height / big + (tall ? 60 : 12) : 0, r = q && side ? q.width / big + 20 : 0;
-  if (Math.abs(b - padB) > 1 || Math.abs(r - padR) > 1) { padB = b; padR = r; draw(); }
+  const nodes = $('nodes'), tall = W < 560, again = !mode && !!kept, many = (again ? was3[1] : n), side = many > 3 && !tall, show1 = n || again || hang || field || kind === 'truss', cols = tall ? n > 2 ? 2 : 1 : side ? H < 560 ? 2 : 1 : Math.max(1, n), set1 = (k, v) => nodes.style.setProperty(k, v);
+  const w = side ? H < 560 ? 390 : 230 : tall ? W - 24 : Math.min(W - 385, n > 1 || hang && field ? 680 : 520);
+  nodes.hidden = !show1; nodes.classList.toggle('side', side); nodes.classList.toggle('tall', tall); nodes.classList.toggle('many', n > 3); nodes.classList.toggle('two', cols === 2 && n > 3);
+  $('again').hidden = !again; if (again) $('again').textContent = label(kept); set1('--c', cols); set1('--w', w + 'px'); set1('--mid', (tall ? W / 2 : Math.min(W / 2, W - 275 - w / 2)) + 'px'); set1('--low', tall ? '52px' : '6px');
+  const size = W + ' ' + H, q = show1 ? nodes.getBoundingClientRect() : null; let b = q && !side ? q.height / big + (tall ? 60 : 12) : 0, c = q && side ? q.width / big + 20 : 0;
+  if (again && was3[0] === size) { b = Math.max(b, padB); c = Math.max(c, padR); }      // the drawing stays put when the slider goes away
+  was3 = [size, many]; if (Math.abs(b - padB) > 1 || Math.abs(c - padR) > 1) { padB = b; padR = c; draw(); }
 }
 
 const thetaOf = p => (360 - p) % 360;            // the θ slider has 0° in the middle, and right turns the truss clockwise
@@ -679,7 +683,7 @@ function show(k, keep) {      // a new element starts from its original shape. O
   bare = LINES.includes(kind) && (keep?.bare ?? !(keep && tint)); if (bare && kind !== 'truss') tint = 0;      // bending strain needs the thickness, so a beam's line has no color
   $('kinds').innerHTML = E.colors ? ['None', ...E.colors.map(c => c === 'γ' ? '<i>γ</i> from twist' : /^[εγ]/.test(c) ? `<i>${c[0]}<sub>${c.slice(1)}</sub></i>` : c)].map((c, i) => `<button data-s="${i}">${c}</button>`).join('') : '';
   $('modes').innerHTML = (E.hung ? '<button id="hang">Hang it</button><button id="field">Show displacement</button>' : LINES.includes(kind) ? '<button id="bare">Show thickness</button>' : '') + E.modes.map(m => `<button data-t="${m}">${label(m)}</button>`).join('');
-  $('nodes').innerHTML = `<fieldset id="aim"><legend>Set the angle θ</legend><div class="amount"><label for="th"><input type="range" id="th" min="-180" max="180" step="1" aria-label="Set the angle θ"><output id="tho"></output></label><div><span>Counterclockwise</span><span>Clockwise</span></div></div></fieldset><fieldset id="amounts"></fieldset><fieldset id="weight"><legend>Weight</legend><label for="load" style="grid-template-columns:minmax(0,1fr) 48px"><input type="range" id="load" min="0" max="1" step="0.001" data-key=".01" aria-label="Weight"><output id="percent"></output></label></fieldset>`
+  $('nodes').innerHTML = `<button id="again" hidden></button><fieldset id="aim"><legend>Set the angle θ</legend><div class="amount"><label for="th"><input type="range" id="th" min="-180" max="180" step="1" aria-label="Set the angle θ"><output id="tho"></output></label><div><span>Counterclockwise</span><span>Clockwise</span></div></div></fieldset><fieldset id="amounts"></fieldset><fieldset id="weight"><legend>Weight</legend><label for="load" style="grid-template-columns:minmax(0,1fr) 48px"><input type="range" id="load" min="0" max="1" step="0.001" data-key=".01" aria-label="Weight"><output id="percent"></output></label></fieldset>`
     + `<fieldset id="swing"><legend>Swing the arrows</legend><div class="amount"><label for="sw"><input type="range" id="sw" min="0" max="90" step=".2" data-key="1" aria-label="Swing the arrows"></label><div><span>Across the bar</span><span>Along it</span></div></div></fieldset><h2 id="each">Displacement of each node</h2>`
     + (E.boxes ? `<div id="pick" style="--n:${E.boxes}" role="group" aria-label="Node">${d.map((_, n) => `<button data-n="${n}" aria-label="Node ${n + 1}">${n + 1}</button>`).join('')}</div>` : '')
     + d.map((_, n) => `<fieldset data-n="${n}"><legend>Node ${n + 1}</legend>${E.dofs.map((name, i) => `<label for="d${n}-${i}"><i>${name[0]}<sub>${n + 1}${name.slice(1)}</sub></i><input type="range" id="d${n}-${i}" data-n="${n}" data-dof="${name}" min="${-rangeOf(name)}" max="${rangeOf(name)}" step=".0005" data-key=".01" value="0"><output id="o${n}-${i}"></output></label>`).join('')}</fieldset>`).join('');
@@ -693,12 +697,14 @@ $('more').addEventListener('click', () => { const on = $('stage').classList.togg
 // Full screen: the controls go away and the drawing fills the page. The browser's own bars go too, where it allows that.
 let top0 = 0;
 function fill(on) {
-  if (on === full) return; if (on) top0 = scrollY; const s0 = S / zoom; full = on; kept = on ? mode : null; if (!on) { $('nodes').hidden = false; $('nodes').classList.remove('side', 'tall', 'many', 'two'); } document.documentElement.classList.toggle('full', on); $('stage').classList.remove('open'); $('more').setAttribute('aria-expanded', false);
+  if (on === full) return; if (on) top0 = scrollY; const s0 = S / zoom; full = on; kept = on ? mode : null; if (!on) { $('nodes').hidden = false; $('again').hidden = true; $('nodes').classList.remove('side', 'tall', 'many', 'two'); } document.documentElement.classList.toggle('full', on); $('stage').classList.remove('open'); $('more').setAttribute('aria-expanded', false);
   $('full').textContent = on ? 'Show controls' : 'Full screen'; (on ? $('stage') : $('kindrow')).append($('key')); draw();
   if (s0) { const k = S / zoom / s0; ox *= k; oy *= k; draw(); } if (!on) scrollTo(0, top0);      // what was in the middle stays there
 }
 $('full').addEventListener('click', () => { const on = !full, root = document.documentElement; fill(on);
   if (on) root.requestFullscreen?.()?.catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
+// Reset in full screen: back to the original shape, with the slider in the middle, ready to use again
+$('undo').addEventListener('click', () => { const m = mode || kept; if (hang) load = 0; if (m) deform(m, amt.map(() => 0)); else { d = zero(kind); spin = pick = null; turned = [0, 0, 0]; } draw(); });
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) fill(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && full && pick === null && !document.fullscreenElement) fill(false); });
 addEventListener('resize', () => { if (full) draw(); });
@@ -727,14 +733,14 @@ addEventListener('hashchange', visit);
 for (const t of ['keydown', 'pointerdown']) $('nodes').addEventListener(t, e => { const q = e.target; if (q.dataset.key && (t === 'pointerdown' || /^(Arrow|Page)/.test(e.key))) { q.dataset.fine ||= q.step; q.step = t === 'keydown' ? q.dataset.key : q.dataset.fine; } }, true);
 // One redraw per screen refresh is enough, however often the mouse reports
 let due = 0; const soon = () => { due ||= requestAnimationFrame(() => { due = 0; draw(); }); };
-$('nodes').addEventListener('input', e => { if (e.target.id === 'load') { load = +e.target.value; d = weight(); } else if (e.target.id === 'sw') swing = 90 - e.target.value; else if (e.target.id === 'th') { point(thetaOf(+e.target.value)); d = zero(kind); mode = pick = null; } else if (e.target.dataset.a) { const i = +e.target.dataset.a, v = +e.target.value * (TRY[mode || kept].s(ELEMENTS[kind])[i][4] === '°' ? -1 : 1), a = [...amt]; a[i] = !keyed && Math.abs(v) < +e.target.max * .05 ? 0 : v; deform(mode || kept, a); } else set(+e.target.dataset.n, e.target.dataset.dof, +e.target.value); soon(); });
+$('nodes').addEventListener('input', e => { if (e.target.id === 'load') { load = +e.target.value; d = weight(); } else if (e.target.id === 'sw') swing = 90 - e.target.value; else if (e.target.id === 'th') { point(thetaOf(+e.target.value)); d = zero(kind); mode = pick = null; } else if (e.target.dataset.a) { const i = +e.target.dataset.a, v = +e.target.value * (TRY[mode].s(ELEMENTS[kind])[i][4] === '°' ? -1 : 1), a = [...amt]; a[i] = !keyed && Math.abs(v) < +e.target.max * .05 ? 0 : v; deform(mode, a); } else set(+e.target.dataset.n, e.target.dataset.dof, +e.target.value); soon(); });
 // Let go of the Swing slider, and the arrows settle at the closer end
 let settle = 0;
 $('nodes').addEventListener('pointerdown', () => cancelAnimationFrame(settle));
 $('nodes').addEventListener('change', e => { if (e.target.id !== 'sw' || keyed) return; cancelAnimationFrame(settle);
   const a = swing, b = swing < 45 ? 0 : 90, T = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 80 + 5 * Math.abs(b - a), t0 = performance.now();
   const go = t => { if (!field) return; const q = Math.min(1, Math.max(0, (t - t0) / T)); swing = a + (b - a) * q * q * (3 - 2*q); draw(); if (q < 1) settle = requestAnimationFrame(go); }; settle = requestAnimationFrame(go); });
-$('nodes').addEventListener('click', e => { if (e.target.closest('#pick button')) { pick = sel = +e.target.dataset.n; draw(); } });
+$('nodes').addEventListener('click', e => { if (e.target.id === 'again' && kept) { deform(kept, amt); draw(); } else if (e.target.closest('#pick button')) { pick = sel = +e.target.dataset.n; draw(); } });
 $('kinds').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tint = +b.dataset.s; if (tint && kind !== 'truss') bare = false; draw(); } });
 $('balls').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { lots = b.dataset.m === '1'; draw(); } });
 $('views').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { look(b.textContent); draw(); } });
