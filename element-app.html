@@ -52,7 +52,10 @@ input:is([data-n],[data-a],#th){background:linear-gradient(var(--soft),var(--sof
 .phone #in,.phone #out,.phone #ask,.phone #views,.phone #ballrow{display:none}.phone #more{display:block}.phone #zoom button{min-width:44px;height:36px;padding:0 10px;font-size:15px}
 .phone .open #views{display:flex;position:absolute;right:2px;bottom:46px}.phone .open #ballrow{display:flex;top:auto;bottom:94px;right:6px;gap:6px}.phone .open #views button{height:40px}.phone #ballrow #zoomnote{top:-24px}.phone .open #views,.phone .open #ballrow{background:var(--bg);padding:4px;border-radius:8px}
 .wide body{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:16px;align-content:start;padding:0 12px 16px 0}.wide body>*,.wide #kindrow,.wide #tryrow,.wide #nodes,.wide p{grid-column:2}.wide #stage{grid-column:1;grid-row:1/span 30;top:0;margin:0;align-self:start;border:0;border-right:1px solid var(--rule)}.wide #kindrow,.wide #tryrow{margin-left:0;padding-left:0}
-.full body{overflow:hidden}.full :is(nav,#color,#nodes,body p,footer,#in,#out,#ask){display:none!important}.full #stage{position:fixed!important;inset:0;z-index:50;margin:0!important;border:0!important;background:var(--bg)}.full svg{touch-action:none}
+.full body{overflow:hidden}.full :is(nav,#color,body p,footer,#in,#out,#ask){display:none!important}.full #stage{position:fixed!important;inset:0;z-index:50;margin:0!important;border:0!important;background:var(--bg)}.full svg{touch-action:none}
+.full :is(fieldset[data-n],#each,#pick,#nodes small,#amounts legend){display:none!important}.full :is(#key,#flag,#zoom,#nodes){zoom:var(--big,1)}.full #nope{font-size:calc(15px*var(--big,1))}
+.full #nodes{position:fixed;z-index:51;display:flex;gap:28px;align-items:start;margin:0;left:calc(var(--mid) - var(--w)/2);width:var(--w);bottom:calc(var(--low) + env(safe-area-inset-bottom));background:var(--bg);border-radius:8px}.full #nodes>fieldset{flex:1}.full #amounts{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:0 28px}.full .amount{margin:0}.full #nodes .amount div{font-size:15px;color:var(--ink)}
+.full #nodes.side{left:auto;right:8px;width:var(--w);top:8px;bottom:auto}.full #nodes.tall{flex-direction:column;align-items:stretch;gap:4px}.full .many .amount div{margin-right:0!important;font-size:13px!important}.full .many b span{display:none}.full .two .amount div{font-size:11.5px!important}.full .many #amounts{gap:0 20px}.full .side .amount{margin:3px 0}
 .full #key{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:auto;margin:0;padding:3px 8px;background:var(--bg);border-radius:8px;white-space:nowrap;pointer-events:none}.full #flag{top:44px;left:8px}.full #zoom{bottom:calc(4px + env(safe-area-inset-bottom))}
 footer{margin-top:24px;color:var(--soft);font-size:13px}.phone footer{order:99}.wide footer{grid-column:2}
 </style></head><body>
@@ -69,7 +72,8 @@ footer{margin-top:24px;color:var(--soft);font-size:13px}.phone footer{order:99}.
 <script>addEventListener('DOMContentLoaded', () => {
 const $ = id => document.getElementById(id), plot = $('plot');
 // A small screen gets a compact layout: the drawing stays in view on top (or on the left, sideways), and the controls scroll. The class names switch the styles.
-let phone = false, wide = false, full = false;      // full: only the drawing shows
+let phone = false, wide = false, full = false;      // full: only the drawing shows, with the slider of the Try button that is on
+let big = 1, padB = 0, padR = 0, kept = null;      // big: how much larger everything is drawn on a large screen. padB, padR: room for that slider, below or to the right. kept: its button, also after a node is dragged
 const fits = () => { const w = innerWidth, t = matchMedia('(pointer: coarse)').matches, h = $('ruler').offsetHeight || innerHeight; phone = w <= 700 || t && h <= 500; wide = phone && w > h && w > 560; document.documentElement.classList.toggle('phone', phone); document.documentElement.classList.toggle('wide', wide); return h; };
 
 // ---- The elements. X: undeformed corner nodes. dofs: what each node can do. One slider is made per degree of freedom. ----
@@ -153,7 +157,7 @@ const CLOSED = .36, OPEN = 2.28;               // shortest and longest spring. A
 const set = (n, name, value) => {              // keep to the slider's range, and snap to 0 when close
   const i = ELEMENTS[kind].dofs.indexOf(name), r = Math.max(rangeOf(name), Math.abs(d[n][i] || 0)); let v = Math.min(r, Math.max(-r, value));
   if (i < 0) return;
-  v = !keyed && Math.abs(v) < (name[0] === 'φ' ? rangeOf(name) : Math.min(r, .3)) * .06 ? 0 : Math.round(v * 100) / 100;
+  v = !keyed && Math.abs(v) < (name[0] === 'φ' ? rangeOf(name) : Math.min(r, .3)) * .06 ? 0 : Math.round(v * 1e4) / 1e4;
   if (kind === 'spring') { const o = val(1 - n, 'u'), lo = n ? o + CLOSED - 1 : o + 1 - OPEN, hi = n ? o + OPEN - 1 : o + 1 - CLOSED; v = Math.min(hi, Math.max(lo, v)); }
   d[n][i] = v; pick = sel = n; mode = null;
 };
@@ -185,7 +189,7 @@ const TRY = {
 const label = id => typeof TRY[id].name === 'string' ? TRY[id].name : TRY[id].name(ELEMENTS[kind]);
 function deform(id, values) {                  // move the nodes to where the sliders say
   const E = ELEMENTS[kind], T = TRY[id], S = T.s(E), D = E.dofs.length; if (mode !== id && E.solid) sel = id === 'Curve' ? E.curve : E.X.length === 8 ? 7 : E.X.length === 4 && !E.faces ? 2 : E.X.length - 1;      // show the sliders of a node that moves
-  mode = id; pick = null; spin = null; turned = [0, 0, 0];
+  mode = id; if (full) kept = id; pick = null; spin = null; turned = [0, 0, 0];
   amt = S.map((q, i) => { const v = values?.length === S.length ? values[i] : i ? 0 : .6 * q[1]; return Math.min(q[1], Math.max(-q[1], v)); });
   if (id === 'Bend') { d = E.nodes.map((_, n) => E.dofs.map(q => q === 'φ' && amt[0] ? n ? amt[0] : -amt[0] : 0)); return; }
   if (id !== 'Move') { d = E.nodes.map((n, k) => T.f(E, n, amt, k).slice(0, D).map(v => v + 0)); return; }
@@ -308,8 +312,9 @@ const pt = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1), path = pts => 'M' + pts
 let W, H, S, right, up, near;                       // drawing size, scale, and the view's axes
 function P(p) {
   const q = p.slice(0, right.length).map((x, i) => x - focus()[i]);
-  return [W / 2 + ox + S * dot(q, right), H / 2 + oy - S * dot(q, up)];
+  return [midX() + ox + S * dot(q, right), midY() + oy - S * dot(q, up)];
 }
+const midX = () => (W - padR) / 2, midY = () => (H - padB) / 2;
 
 // ---- 3D graphics and smooth color: a canvas under the drawing, with exactly the same view ----
 let gl = null;
@@ -353,8 +358,8 @@ function put(pos, idx, mat, extra) {                // add one surface to the 3D
 }
 function render() {
   if (!gl) return;
-  gl.setPixelRatio(Math.min(2, devicePixelRatio)); gl.setSize(W, H, false);
-  Object.assign(camera, { left: -(W / 2 + ox) / S, right: (W / 2 - ox) / S, top: (H / 2 + oy) / S, bottom: -(H / 2 - oy) / S }); camera.updateProjectionMatrix();
+  gl.setPixelRatio(Math.min(2, devicePixelRatio) * big); gl.setSize(W, H, false);
+  Object.assign(camera, { left: -(midX() + ox) / S, right: (W - midX() - ox) / S, top: (midY() + oy) / S, bottom: -(H - midY() - oy) / S }); camera.updateProjectionMatrix();
   const m = pad(focus()), at = k => m.map((v, i) => v + k * near[i]);
   camera.up.set(...pad(up)); camera.position.set(...at(20)); camera.lookAt(...m);
   sun.position.set(...at(5).map((v, i) => v + 5 * pad(up)[i] - 3 * pad(right)[i])); sun.target.position.set(...m); sun.target.updateMatrixWorld(); sky.position.set(...pad(up));
@@ -471,16 +476,18 @@ function spring() {
 }
 function coil(x0, len) {                // a round wire swept along a helix. The wire keeps its length, so a stretched coil gets thinner.
   if (!gl) { const [a, b] = [place(0), place(1)].map(P); return `<path d="M${a}L${b}" stroke="var(--ink)" stroke-width="4"/>`; }
-  const TURNS = 10, END = .07, WIRE = .0105, RADIUS = .085, step = (len - 2*END) / TURNS;
+  const TURNS = 10, END = .07, WIRE = .0105, RADIUS = .085, step = (len - 2*END) / TURNS, GAP = .008, Q = 24;
   const r = Math.sqrt(Math.max(1e-6, (2 * Math.PI * RADIUS)**2 + ((1 - 2*END) / TURNS)**2 - step**2)) / (2 * Math.PI);
-  const V = (...a) => new THREE.Vector3(...a), ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2*t); }, pts = [V(0, 0, 0), V(END / 2, 0, 0)], M = TURNS * 32;
-  for (let k = 0; k <= M; k++) { const t = TURNS * k / M, R = r * ease(t * 2) * ease((TURNS - t) * 2), a = 2 * Math.PI * t; pts.push(V(END + step * t, R * Math.cos(a), R * Math.sin(a))); }
-  pts.push(V(len - END / 2, 0, 0), V(len, 0, 0));
-  const Q = 12, pos = [], idx = [], n = V(0, 1, 0), b = V(), t = V();
+  // The path of the wire: straight out from the node, up to the coils, around them, and back. Points are evenly spaced, and averaging neighbors rounds the corners into smooth bends.
+  let pts = []; const run = (n, f) => { for (let k = 0; k < n; k++) pts.push(f(k / n)); }, M = Math.round(TURNS * Math.hypot(2 * Math.PI * r, step) / GAP), leg = Math.round(r / GAP), rod = Math.round(END / GAP);
+  run(rod, t => [END * t, 0, 0]); run(leg, t => [END, r * t, 0]); run(M, t => { const a = 2 * Math.PI * TURNS * t; return [END + (len - 2*END) * t, r * Math.cos(a), r * Math.sin(a)]; });
+  run(leg, t => [len - END, r * (1 - t), 0]); run(rod, t => [len - END + END * t, 0, 0]); pts.push([len, 0, 0]);
+  for (let pass = 0; pass < 3; pass++) pts = pts.map((p, k) => { const m = Math.min(2, k, pts.length - 1 - k); return [0, 1, 2].map(i => { let t = 0; for (let j = -m; j <= m; j++) t += pts[k + j][i]; return t / (2*m + 1); }); });
+  const pos = [], idx = [], ring = Array.from({ length: Q }, (_, q) => [WIRE * Math.cos(2 * Math.PI * q / Q), WIRE * Math.sin(2 * Math.PI * q / Q)]); let n = [0, 1, 0];
+  const unit = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
   pts.forEach((p, k) => {
-    t.subVectors(pts[Math.min(k + 1, pts.length - 1)], pts[Math.max(k - 1, 0)]).normalize(); n.addScaledVector(t, -n.dot(t)).normalize(); b.crossVectors(t, n);
-    for (let q = 0; q < Q; q++) { const c = WIRE * Math.cos(2 * Math.PI * q / Q), e = WIRE * Math.sin(2 * Math.PI * q / Q); pos.push(x0 + p.x + c*n.x + e*b.x, p.y + c*n.y + e*b.y, p.z + c*n.z + e*b.z);
-      if (k) { const w = (q + 1) % Q, A = (k - 1) * Q, B = k * Q; idx.push(A + q, A + w, B + q, A + w, B + w, B + q); } }
+    const t = unit(less(pts[Math.min(k + 1, pts.length - 1)], pts[Math.max(k - 1, 0)])), g = dot(n, t); n = unit([n[0] - g * t[0], n[1] - g * t[1], n[2] - g * t[2]]); const b = cross(t, n), B = k * Q;
+    for (let q = 0; q < Q; q++) { const [c, e] = ring[q]; pos.push(x0 + p[0] + c*n[0] + e*b[0], p[1] + c*n[1] + e*b[1], p[2] + c*n[2] + e*b[2]); if (k) { const w = (q + 1) % Q; idx.push(B - Q + q, B - Q + w, B + q, B - Q + w, B + w, B + q); } }
   });
   const c = tint ? heat((len - 1) / (OPEN - 1), [.6, .65, .72]) : null;      // one color, because the whole spring carries the same force
   put(pos, idx, tint ? steelPaint : steel, c && { color: Array.from({ length: pos.length }, (_, k) => c[k % 3]) }).computeVertexNormals(); return '';
@@ -553,7 +560,7 @@ function arc(name, n, a) {                     // turns counterclockwise about i
 }
 
 function triad() {                             // small axes in the corner, turning with the view
-  const o = flat() ? [44, H - 44] : [52, H - (phone && hang ? 62 : 52)]; let out = '';
+  const up1 = full && W < 560 && padB ? padB - 8 : 0, o = flat() ? [44, H - 44 - up1] : [52, H - up1 - (phone && hang ? 62 : 52)]; let out = '';
   for (const i of flat() ? [0, 1] : [0, 1, 2].sort((a, b) => near[a] - near[b])) { const e = [right[i], -up[i]], l = Math.hypot(...e), t = [o[0] + 30 * e[0], o[1] + 30 * e[1]];
     if (l < .12) out += `<circle cx="${o[0]}" cy="${o[1]}" r="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>` + (near[i] > 0 ? `<circle cx="${o[0]}" cy="${o[1]}" r="2.5" fill="var(--ink)"/>` : `<path d="M${o[0] - 4} ${o[1] - 4}l8 8m0 -8l-8 8" stroke="var(--ink)" stroke-width="2"/>`) + `<text x="${o[0] - 17}" y="${o[1] + 17}" text-anchor="middle">${'xyz'[i]}</text>`;
     else { const n = [e[0] / l, e[1] / l]; out += `<path d="M${o}L${t}M${t[0] - 6*n[0] - 4*n[1]} ${t[1] - 6*n[1] + 4*n[0]}L${t}L${t[0] - 6*n[0] + 4*n[1]} ${t[1] - 6*n[1] - 4*n[0]}" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="${t[0] + 11*n[0]}" y="${t[1] + 11*n[1] + 5}" text-anchor="middle">${'xyz'[i]}</text>`; } }
@@ -562,16 +569,16 @@ function triad() {                             // small axes in the corner, turn
 const write = (id, list) => { const t = list.map(t => `<span>${t.replace(/([εγ])([xyz]+′?)/g, '<i>$1<sub>$2</sub></i>')}</span>`).join(''); if ($(id).dataset.now !== t) { $(id).dataset.now = t; $(id).innerHTML = t; } };
 function draw() {
   const E = ELEMENTS[kind], three = !flat(), turns = E.dofs.includes('φ'), many = !!E.boxes, long = kind === 'beam' || kind === 'frame';
-  const tall = fits(); W = plot.clientWidth; H = full ? $('stage').clientHeight : phone ? wide ? tall : Math.round(Math.min(W * .95, tall * .5)) : Math.max(E.faces ? 440 : 320, Math.min(W * .7, 520));      // a solid needs more room on a phone, with two rows of buttons
-  S = Math.min((W - 170) / (long ? 1.15 : 1.5), (H - (long ? 130 : 170)) / (long ? .78 : three ? 1.2 : 1.05)) * zoom;
-  if (phone) S = Math.min((W - (kind === 'frame' ? 170 : long ? 134 : 60)) / (long ? 1.02 : kind === 'spring' ? 1.95 : full && hang && !field ? .9 : 1.4), (H - (long ? 90 : 84)) / (long ? .78 : E.solid === 'tri' ? three ? 1.36 : 1.27 : three ? 1.12 : 1.05)) * zoom;
-  plot.setAttribute('viewBox', `0 0 ${W} ${H}`); plot.style.height = H + 'px';
+  const tall = fits(), wasBig = big; W = plot.clientWidth; big = full && !phone ? Math.min(2.5, Math.max(1, Math.min(W / 1000, $('stage').clientHeight / 620))) : 1; W /= big; if (big !== wasBig) document.documentElement.style.setProperty('--big', big); if (!full) padB = padR = 0; H = full ? $('stage').clientHeight / big : phone ? wide ? tall : Math.round(Math.min(W * .95, tall * .5)) : Math.max(E.faces ? 440 : 320, Math.min(W * .7, 520));      // a solid needs more room on a phone, with two rows of buttons
+  const w = W - padR, h = H - padB; S = Math.min((w - 170) / (long ? 1.15 : 1.5), (h - (full ? hang ? 160 : 110 : long ? 130 : 170)) / (long ? full ? .62 : .78 : three ? 1.2 : 1.05)) * zoom;
+  if (phone) S = Math.min((w - (kind === 'frame' ? 170 : long ? 134 : 60)) / (long ? 1.02 : kind === 'spring' ? 1.95 : full && hang && !field ? .9 : 1.4), (h - (long ? 90 : 84)) / (long ? .78 : E.solid === 'tri' ? three ? 1.36 : 1.27 : three ? 1.12 : 1.05)) * zoom;
+  plot.setAttribute('viewBox', `0 0 ${W} ${H}`); plot.style.height = H * big + 'px';
   const c = Math.cos(yaw), s = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
   right = three ? [c, 0, -s] : [1, 0]; up = three ? [-s*sp, cp, -c*sp] : [0, 1];
   if (hang) [right, up] = [right, up].map(v => [-v[1], v[0], v[2]]);     // the x-axis points down
   near = cross(pad(right), pad(up));
   peak = 0; things.forEach(m => { scene.remove(m); m.geometry.dispose(); }); things = []; ramp = { none: css(three ? 'ball' : 'none'), ten: css('ten'), com: css('com') };
-  if (gl) { for (const m of [glass, ghost, rim]) m.color.setRGB(...css('soft')).convertSRGBToLinear(); for (const m of [ball, tiny, bent3, cap]) m.color.setRGB(...css('ball')).convertSRGBToLinear(); fadeLines((2 * TINY * S - 30) / 15); }
+  if (gl) { for (const m of [glass, ghost, rim]) m.color.setRGB(...css('soft')).convertSRGBToLinear(); for (const m of [ball, tiny, bent3, cap]) m.color.setRGB(...css('ball')).convertSRGBToLinear(); fadeLines((2 * TINY * S * big - 30) / 15); }
   const X = E.X.map(P), moved = d.some(q => q.some(v => v)); let out = ''; hidden = []; arcs = {}; outline = [];
   if ((DRAW[kind] !== round || bare || tint && !hang && !field) && moved) for (const [i, j] of E.edges || [[0, 1]]) out += `<path d="M${X[i]}L${X[j]}" stroke="var(--rule)" stroke-width="2" stroke-dasharray="6 6"/>`;
   if (kind === 'spring' && moved) out += X.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5" stroke="var(--soft)" stroke-width="2" style="fill:var(--bg)"/>`).join('');
@@ -580,7 +587,7 @@ function draw() {
   $('views').hidden = $('more').hidden = !three || field || full; $('ballrow').hidden = !E.faces || !gl || full; write('flag', flags(E));
   $('flag').classList.toggle('tight', !!E.faces && W < 700 && !phone);      // below the Spheres buttons on a phone
   if (pick !== null || kind === 'truss') { const o = plot.getBoundingClientRect();      // labels also stay clear of the messages and buttons
-    for (const e of $('stage').querySelectorAll('#flag span, #zoom button, #ballrow button' + (tint ? ', #key' : ''))) { const q = e.getBoundingClientRect(), h = q.height / 2, y = q.top - o.top + h, x = q.left - o.left; if (h) blocks.push([[x + h, y], [Math.max(x + h, x + q.width - h), y], h + 12]); } }
+    for (const e of $('stage').querySelectorAll('#flag span, #zoom button, #ballrow button' + (tint ? ', #key' : ''))) { const q = e.getBoundingClientRect(), h = q.height / 2 / big, y = (q.top - o.top) / big + h, x = (q.left - o.left) / big; if (h) blocks.push([[x + h, y], [Math.max(x + h, x + q.width / big - h), y], h + 12]); } }
   if (turns && pick !== null) { const p = P(place(pick)), sg = pick ? 1 : -1, t = tilt(pick); for (const l of [ARM(), ARM() + 22]) { const q = [p[0] + sg*l*Math.cos(t), p[1] - sg*l*Math.sin(t)]; blocks.push([q, q, 22]); } }
   if (kind === 'truss' && axes()) { const o = P(place(pick ?? 0)), a = angle(); blocks.push([o, [o[0] + 104 * Math.cos(a), o[1] - 104 * Math.sin(a)], 12], [o, [o[0] - 74 * Math.sin(a), o[1] - 74 * Math.cos(a)], 12]); }      // the labels stay off x′ and y′ too
   if (pick !== null) {                         // the selected node's axes stay where the node started
@@ -644,15 +651,23 @@ function draw() {
   $('pick')?.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', sel === n));
   $('zoomnote').hidden = !lots || faded >= .5; $('swing').hidden = !field; $('sw').value = 90 - swing; $('aim').hidden = kind !== 'truss'; $('aim').style.opacity = shifted() ? .4 : 1; if (thetaOf(+$('th').value) !== theta) $('th').value = theta > 180 ? 360 - theta : -theta; $('tho').textContent = theta + '°';
   $('each').hidden = hang || crowd || !(mode || E.boxes); $('each').classList.toggle('ruled', !!mode || kind === 'truss');
-  const T = mode && TRY[mode].s(E), key = mode ? kind + mode : ''; $('amounts').hidden = !mode;
-  if ($('amounts').dataset.key !== key) { $('amounts').dataset.key = key; $('amounts').innerHTML = mode ? `<legend>${label(mode)}</legend>` + T.map(([name, max, lo, hi, unit], i) => `<div class="amount">${name ? `<b>${name}</b>` : ''}<label for="a${i}"><input type="range" id="a${i}" data-a="${i}" min="${-max}" max="${max}" step="${unit === '°' ? 1 : .01}" aria-label="${name || label(mode)}"><output id="ao${i}"></output></label><div><span>${lo}</span><span>${hi}</span></div></div>`).join('') + `<small>${movers(E, mode)}</small>` : ''; }
+  const md = mode || (full ? kept : null), T = md && TRY[md].s(E), key = md ? kind + md : ''; $('amounts').hidden = !md;
+  if ($('amounts').dataset.key !== key) { $('amounts').dataset.key = key; $('amounts').innerHTML = md ? `<legend>${label(md)}</legend>` + T.map(([name, max, lo, hi, unit], i) => `<div class="amount">${name ? `<b>${name.replace('Rotate the whole element', 'Rotate<span> the whole element</span>')}</b>` : ''}<label for="a${i}"><input type="range" id="a${i}" data-a="${i}" data-key="${unit === '°' ? 1 : .01}" min="${-max}" max="${max}" step="${unit === '°' ? .1 : .0005}" aria-label="${name || label(md)}"><output id="ao${i}"></output></label><div><span>${lo}</span><span>${hi}</span></div></div>`).join('') + `<small>${movers(E, md)}</small>` : ''; }
   T?.forEach((q, i) => { const e = $('a' + i), v = q[4] === '°' ? -amt[i] : amt[i]; if (+e.value !== v) e.value = v; $('ao' + i).textContent = q[4] ? (amt[i] < 0 ? '−' : '') + Math.round(Math.abs(amt[i]) * (q[4] === '%' ? 100 : 1)) + q[4] : num(amt[i]); });
   d.forEach((row, n) => row.forEach((v, i) => { const e = $(`d${n}-${i}`); if (+e.value !== v) e.value = v; $(`o${n}-${i}`).textContent = num(v); }));
+  if (full) dock(T ? T.length : 0);
+}
+// In full screen, the slider sits in a strip under the drawing. More than three sliders go in a panel on the right, or in two columns on an upright phone.
+function dock(n) {
+  const box = $('nodes'), tall = W < 560, side = n > 3 && !tall, show1 = n || hang || field || kind === 'truss', cols = tall ? n > 2 ? 2 : 1 : side ? H < 560 ? 2 : 1 : Math.max(1, n), set1 = (k, v) => box.style.setProperty(k, v);
+  box.hidden = !show1; box.classList.toggle('side', side); box.classList.toggle('tall', tall); box.classList.toggle('many', n > 3); box.classList.toggle('two', cols === 2 && n > 3); set1('--c', cols); set1('--w', (side ? H < 560 ? 390 : 230 : tall ? W - 24 : Math.min(W - 400, n > 1 || hang && field ? 680 : 520)) + 'px'); set1('--mid', W / 2 + 'px'); set1('--low', tall ? '52px' : '6px');
+  const q = show1 ? box.getBoundingClientRect() : null, b = q && !side ? q.height / big + (tall ? 60 : 12) : 0, r = q && side ? q.width / big + 20 : 0;
+  if (Math.abs(b - padB) > 1 || Math.abs(r - padR) > 1) { padB = b; padR = r; draw(); }
 }
 
 const thetaOf = p => (360 - p) % 360;            // the θ slider has 0° in the middle, and right turns the truss clockwise
 function show(k, keep) {      // a new element starts from its original shape. Only the color carries over, and the weight between the two bars.
-  piece = prior = null;
+  piece = prior = kept = null;
   const same = c => /^[εγ]/.test(c) ? c.replace('′', '') : 'εx', before = tint ? same(ELEMENTS[kind].colors[tint - 1]) : null; kind = ELEMENTS[k] ? k : 'spring'; const E = ELEMENTS[kind];
   const fits = keep?.d?.length === E.nodes.length && keep.d.every(row => row.length === E.dofs.length);
   hang = !!E.hung && !!(keep ? keep.hang : hang); field = !!E.hung && !!(keep ? keep.field : hang && field); if (!keep) { swing = 90; load = hang ? load : .8; point(30); } if (keep) { lots = !!keep.lots; load = keep.load ?? load; }
@@ -664,10 +679,10 @@ function show(k, keep) {      // a new element starts from its original shape. O
   bare = LINES.includes(kind) && (keep?.bare ?? !(keep && tint)); if (bare && kind !== 'truss') tint = 0;      // bending strain needs the thickness, so a beam's line has no color
   $('kinds').innerHTML = E.colors ? ['None', ...E.colors.map(c => c === 'γ' ? '<i>γ</i> from twist' : /^[εγ]/.test(c) ? `<i>${c[0]}<sub>${c.slice(1)}</sub></i>` : c)].map((c, i) => `<button data-s="${i}">${c}</button>`).join('') : '';
   $('modes').innerHTML = (E.hung ? '<button id="hang">Hang it</button><button id="field">Show displacement</button>' : LINES.includes(kind) ? '<button id="bare">Show thickness</button>' : '') + E.modes.map(m => `<button data-t="${m}">${label(m)}</button>`).join('');
-  $('nodes').innerHTML = `<fieldset id="aim"><legend>Set the angle θ</legend><div class="amount"><label for="th"><input type="range" id="th" min="-180" max="180" step="1" aria-label="Set the angle θ"><output id="tho"></output></label><div><span>Counterclockwise</span><span>Clockwise</span></div></div></fieldset><fieldset id="amounts"></fieldset><fieldset id="weight"><legend>Weight</legend><label for="load" style="grid-template-columns:minmax(0,1fr) 48px"><input type="range" id="load" min="0" max="1" step="0.01" aria-label="Weight"><output id="percent"></output></label></fieldset>`
-    + `<fieldset id="swing"><legend>Swing the arrows</legend><div class="amount"><label for="sw"><input type="range" id="sw" min="0" max="90" step="1" aria-label="Swing the arrows"></label><div><span>Across the bar</span><span>Along it</span></div></div></fieldset><h2 id="each">Displacement of each node</h2>`
+  $('nodes').innerHTML = `<fieldset id="aim"><legend>Set the angle θ</legend><div class="amount"><label for="th"><input type="range" id="th" min="-180" max="180" step="1" aria-label="Set the angle θ"><output id="tho"></output></label><div><span>Counterclockwise</span><span>Clockwise</span></div></div></fieldset><fieldset id="amounts"></fieldset><fieldset id="weight"><legend>Weight</legend><label for="load" style="grid-template-columns:minmax(0,1fr) 48px"><input type="range" id="load" min="0" max="1" step="0.001" data-key=".01" aria-label="Weight"><output id="percent"></output></label></fieldset>`
+    + `<fieldset id="swing"><legend>Swing the arrows</legend><div class="amount"><label for="sw"><input type="range" id="sw" min="0" max="90" step=".2" data-key="1" aria-label="Swing the arrows"></label><div><span>Across the bar</span><span>Along it</span></div></div></fieldset><h2 id="each">Displacement of each node</h2>`
     + (E.boxes ? `<div id="pick" style="--n:${E.boxes}" role="group" aria-label="Node">${d.map((_, n) => `<button data-n="${n}" aria-label="Node ${n + 1}">${n + 1}</button>`).join('')}</div>` : '')
-    + d.map((_, n) => `<fieldset data-n="${n}"><legend>Node ${n + 1}</legend>${E.dofs.map((name, i) => `<label for="d${n}-${i}"><i>${name[0]}<sub>${n + 1}${name.slice(1)}</sub></i><input type="range" id="d${n}-${i}" data-n="${n}" data-dof="${name}" min="${-rangeOf(name)}" max="${rangeOf(name)}" step="0.01" value="0"><output id="o${n}-${i}"></output></label>`).join('')}</fieldset>`).join('');
+    + d.map((_, n) => `<fieldset data-n="${n}"><legend>Node ${n + 1}</legend>${E.dofs.map((name, i) => `<label for="d${n}-${i}"><i>${name[0]}<sub>${n + 1}${name.slice(1)}</sub></i><input type="range" id="d${n}-${i}" data-n="${n}" data-dof="${name}" min="${-rangeOf(name)}" max="${rangeOf(name)}" step=".0005" data-key=".01" value="0"><output id="o${n}-${i}"></output></label>`).join('')}</fieldset>`).join('');
   draw();
 }
 
@@ -678,7 +693,7 @@ $('more').addEventListener('click', () => { const on = $('stage').classList.togg
 // Full screen: the controls go away and the drawing fills the page. The browser's own bars go too, where it allows that.
 let top0 = 0;
 function fill(on) {
-  if (on === full) return; if (on) top0 = scrollY; const s0 = S / zoom; full = on; document.documentElement.classList.toggle('full', on); $('stage').classList.remove('open'); $('more').setAttribute('aria-expanded', false);
+  if (on === full) return; if (on) top0 = scrollY; const s0 = S / zoom; full = on; kept = on ? mode : null; if (!on) { $('nodes').hidden = false; $('nodes').classList.remove('side', 'tall', 'many', 'two'); } document.documentElement.classList.toggle('full', on); $('stage').classList.remove('open'); $('more').setAttribute('aria-expanded', false);
   $('full').textContent = on ? 'Show controls' : 'Full screen'; (on ? $('stage') : $('kindrow')).append($('key')); draw();
   if (s0) { const k = S / zoom / s0; ox *= k; oy *= k; draw(); } if (!on) scrollTo(0, top0);      // what was in the middle stays there
 }
@@ -708,7 +723,11 @@ function visit() {
   draw(); if (set1.has('full')) fill(true);
 }
 addEventListener('hashchange', visit);
-$('nodes').addEventListener('input', e => { if (e.target.id === 'load') { load = +e.target.value; d = weight(); } else if (e.target.id === 'sw') swing = 90 - e.target.value; else if (e.target.id === 'th') { point(thetaOf(+e.target.value)); d = zero(kind); mode = pick = null; } else if (e.target.dataset.a) { const i = +e.target.dataset.a, v = +e.target.value * (TRY[mode].s(ELEMENTS[kind])[i][4] === '°' ? -1 : 1), a = [...amt]; a[i] = !keyed && Math.abs(v) < +e.target.max * .05 ? 0 : v; deform(mode, a); } else set(+e.target.dataset.n, e.target.dataset.dof, +e.target.value); draw(); });
+// The mouse moves a slider smoothly. The arrow keys move it in round steps.
+for (const t of ['keydown', 'pointerdown']) $('nodes').addEventListener(t, e => { const q = e.target; if (q.dataset.key && (t === 'pointerdown' || /^(Arrow|Page)/.test(e.key))) { q.dataset.fine ||= q.step; q.step = t === 'keydown' ? q.dataset.key : q.dataset.fine; } }, true);
+// One redraw per screen refresh is enough, however often the mouse reports
+let due = 0; const soon = () => { due ||= requestAnimationFrame(() => { due = 0; draw(); }); };
+$('nodes').addEventListener('input', e => { if (e.target.id === 'load') { load = +e.target.value; d = weight(); } else if (e.target.id === 'sw') swing = 90 - e.target.value; else if (e.target.id === 'th') { point(thetaOf(+e.target.value)); d = zero(kind); mode = pick = null; } else if (e.target.dataset.a) { const i = +e.target.dataset.a, v = +e.target.value * (TRY[mode || kept].s(ELEMENTS[kind])[i][4] === '°' ? -1 : 1), a = [...amt]; a[i] = !keyed && Math.abs(v) < +e.target.max * .05 ? 0 : v; deform(mode || kept, a); } else set(+e.target.dataset.n, e.target.dataset.dof, +e.target.value); soon(); });
 // Let go of the Swing slider, and the arrows settle at the closer end
 let settle = 0;
 $('nodes').addEventListener('pointerdown', () => cancelAnimationFrame(settle));
@@ -742,45 +761,46 @@ let from = null;                                    // clicking away from the no
 addEventListener('pointerdown', e => { from = e.button || e.ctrlKey || e.target.closest?.('[data-h],#nodes,button') ? null : [e.clientX, e.clientY]; }, true);
 addEventListener('pointerup', e => { if (from && pick !== null && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 5) { pick = null; draw(); } from = null; }, true);
 addEventListener('keydown', e => { if (e.key === 'Escape' && pick !== null) { pick = null; draw(); } });
+const X = e => e.clientX / big, Y = e => e.clientY / big, box = () => { const b = plot.getBoundingClientRect(); return { left: b.left / big, top: b.top / big }; };      // the mouse, in the drawing's own units
 let held = null, pinch = null;
-const touches = new Map(), grip = () => { const b = plot.getBoundingClientRect(), [p, q] = [...touches.values()]; return { gap: Math.max(20, Math.hypot(p[0] - q[0], p[1] - q[1])), x: (p[0] + q[0]) / 2 - b.left - W / 2, y: (p[1] + q[1]) / 2 - b.top - H / 2 }; };
+const touches = new Map(), grip = () => { const b = box(), [p, q] = [...touches.values()]; return { gap: Math.max(20, Math.hypot(p[0] - q[0], p[1] - q[1])), x: (p[0] + q[0]) / 2 - b.left - midX(), y: (p[1] + q[1]) / 2 - b.top - midY() }; };
 plot.addEventListener('pointerdown', e => {
   if (e.button === 1 && locked()) return nope(e);              // the middle button only turns the view, so it does nothing on flat drawings
   const move = e.button > 1 || e.ctrlKey; let h = move || e.button === 1 ? null : e.target.closest('[data-h]')?.dataset.h.split(',');
   if (e.pointerType === 'touch') {                             // two fingers zoom and move the drawing. One finger takes the closest node.
-    touches.set(e.pointerId, [e.clientX, e.clientY]); if ($('stage').classList.contains('open')) { $('stage').classList.remove('open'); $('more').setAttribute('aria-expanded', false); }
+    touches.set(e.pointerId, [X(e), Y(e)]); if ($('stage').classList.contains('open')) { $('stage').classList.remove('open'); $('more').setAttribute('aria-expanded', false); }
     if (touches.size === 2) { held = null; pinch = { ...grip(), zoom, ox, oy }; return; } if (touches.size > 2) return;
-    if (!h?.[1]) { const b = plot.getBoundingClientRect(), far = d.map((_, n) => { const p = P(place(n)); return Math.hypot(p[0] + b.left - e.clientX, p[1] + b.top - e.clientY) - (hidden[n] ? 0 : 6); }), n = far.indexOf(Math.min(...far)); h = far[n] < 22 ? [n] : null; }
+    if (!h?.[1]) { const b = box(), far = d.map((_, n) => { const p = P(place(n)); return Math.hypot(p[0] + b.left - X(e), p[1] + b.top - Y(e)) - (hidden[n] ? 0 : 6); }), n = far.indexOf(Math.min(...far)); h = far[n] < 22 ? [n] : null; }
     if (field && !h) { plot.setPointerCapture(e.pointerId); return; }
   }
-  held = { n: h && +h[0], turn: h?.[1], move: move || locked(), x: e.clientX, y: e.clientY, from: h && 'uvw'.split('').map(q => val(+h[0], q)), yaw, pitch, ox, oy }; plot.setPointerCapture(e.pointerId);
+  held = { n: h && +h[0], turn: h?.[1], move: move || locked(), x: X(e), y: Y(e), from: h && 'uvw'.split('').map(q => val(+h[0], q)), yaw, pitch, ox, oy }; plot.setPointerCapture(e.pointerId);
   if (h?.[1]?.length === 2) {                       // a curved arrow: moving along it turns the node
-    const b = plot.getBoundingClientRect(), p = arcs[h[1]], q = [e.clientX - b.left, e.clientY - b.top], k = p.reduce((m, r, i) => Math.hypot(r[0] - q[0], r[1] - q[1]) < Math.hypot(p[m][0] - q[0], p[m][1] - q[1]) ? i : m, 0), y = p[Math.max(0, k - 3)], z = p[Math.min(30, k + 3)], l = Math.hypot(z[0] - y[0], z[1] - y[1]) || 1;
+    const b = box(), p = arcs[h[1]], q = [X(e) - b.left, Y(e) - b.top], k = p.reduce((m, r, i) => Math.hypot(r[0] - q[0], r[1] - q[1]) < Math.hypot(p[m][0] - q[0], p[m][1] - q[1]) ? i : m, 0), y = p[Math.max(0, k - 3)], z = p[Math.min(30, k + 3)], l = Math.hypot(z[0] - y[0], z[1] - y[1]) || 1;
     held.way = [(z[0] - y[0]) / l, (z[1] - y[1]) / l]; held.angle = val(+h[0], h[1]);
   }
   if (h) { pick = sel = held.n; draw(); }
 });
 plot.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });      // no scrolling icon
-const follow = e => { if (!field || held?.n >= 0) return; const b = plot.getBoundingClientRect(), k = e ? pointed(e.clientX - b.left, e.clientY - b.top) : null; if (k !== piece) { piece = k; draw(); } };
+const follow = e => { if (!field || held?.n >= 0) return; const b = box(), k = e ? pointed(X(e) - b.left, Y(e) - b.top) : null; if (k !== piece) { piece = k; draw(); } };
 plot.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') follow(null); });
 plot.addEventListener('pointerdown', follow);
 plot.addEventListener('pointermove', e => {
-  if (touches.has(e.pointerId)) { touches.set(e.pointerId, [e.clientX, e.clientY]); if (pinch) { if (touches.size === 2) { const g = grip(), z = Math.min(6, Math.max(.4, pinch.zoom * g.gap / pinch.gap)), q = z / pinch.zoom; zoom = z; ox = g.x + (pinch.ox - pinch.x) * q; oy = g.y + (pinch.oy - pinch.y) * q; draw(); } return; } }
+  if (touches.has(e.pointerId)) { touches.set(e.pointerId, [X(e), Y(e)]); if (pinch) { if (touches.size === 2) { const g = grip(), z = Math.min(6, Math.max(.4, pinch.zoom * g.gap / pinch.gap)), q = z / pinch.zoom; zoom = z; ox = g.x + (pinch.ox - pinch.x) * q; oy = g.y + (pinch.oy - pinch.y) * q; soon(); } return; } }
   if (!held) return follow(e);
-  const n = held.n, mx = e.clientX - held.x, my = e.clientY - held.y;
+  const n = held.n, mx = X(e) - held.x, my = Y(e) - held.y;
   if (n === undefined || n === null) { if (held.move) { ox = held.ox + mx; oy = held.oy + my; } else { yaw = held.yaw - mx * .01; pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, held.pitch + my * .01)); } }
-  else if (hang) { if (!n) return; const along = right[0]**2 + up[0]**2, k = n === 1 ? .3 : .225; load = Math.round(100 * Math.min(1, Math.max(0, (held.from[0] + (mx * right[0] - my * up[0]) / S / along) / k))) / 100; d = weight(); }     // pulling on a hanging bar changes its weight
+  else if (hang) { if (!n) return; const along = right[0]**2 + up[0]**2, k = n === 1 ? .3 : .225; load = Math.round(1e3 * Math.min(1, Math.max(0, (held.from[0] + (mx * right[0] - my * up[0]) / S / along) / k))) / 1e3; d = weight(); }     // pulling on a hanging bar changes its weight
   else if (held.way) set(n, held.turn, held.angle + (mx * held.way[0] + my * held.way[1]) / 90);
   else if (held.turn) {
-    const b = plot.getBoundingClientRect(), p = P(place(n)), sg = n ? 1 : -1;
-    const run = Math.max(sg * (e.clientX - b.left - p[0]), 8), rise = -sg * (e.clientY - b.top - p[1]);
+    const b = box(), p = P(place(n)), sg = n ? 1 : -1;
+    const run = Math.max(sg * (X(e) - b.left - p[0]), 8), rise = -sg * (Y(e) - b.top - p[1]);
     const w = own(), g = Math.min(1.2, Math.max(-1.2, Math.atan2(rise, run) - turned[2])); set(n, 'φ', turned[2] + Math.tan(g) * (1 + w[1][0] - w[0][0]));
   } else {
     if (Math.hypot(mx, my) < 2) return;
     const along = slim() ? Math.max(.1, right[0]**2 + up[0]**2) : 1;      // springs and bars only move along x, however they're turned
     right.forEach((q, i) => set(n, 'uvw'[i], held.from[i] + (mx * q - my * up[i]) / S / along));
   }
-  draw();
+  soon();
 });
 for (const t of ['pointerup', 'pointercancel']) plot.addEventListener(t, e => { held = null; touches.delete(e.pointerId); if (!touches.size) pinch = null; });
 
