@@ -5,7 +5,7 @@
 <meta name="description" content="Interactive finite element teaching demo of degrees of freedom. Pick a line element (spring, bar, 3-node bar, truss, beam, frame, 3D frame), a plane element (CST, LST, Q4, Q8) or a solid element (4-node or 10-node tetrahedron, 8-node or 20-node brick), then drag its nodes or use one slider per degree of freedom and watch it deform. Painted rings, circles and spheres show the displacement field, red and blue show strain, and sliders move, rotate, stretch, shear or expand an element. The bars can hang under their own weight.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:only light;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131c,#eef0f8);--soft:light-dark(#565c6e,#a4abc0);--rule:light-dark(#c3cad9,#3a4365);--body:light-dark(#f4f4f6,#262a38);--pick:light-dark(#f47230,#ff8a45);--ball:light-dark(#f4f4f6,#9aa3ba);--local:light-dark(#0b7f70,#45d0ba);--ten:light-dark(#d42a1c,#ff5a48);--com:light-dark(#1f5fd6,#4a8dff);--none:light-dark(#f4f4f6,#262a38)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}:root{color-scheme:only light;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131c,#eef0f8);--soft:light-dark(#565c6e,#a4abc0);--rule:light-dark(#c3cad9,#3a4365);--body:light-dark(#f4f4f6,#262a38);--pick:light-dark(#f47230,#ff8a45);--ball:light-dark(#f4f4f6,#9aa3ba);--local:light-dark(#0b7f70,#45d0ba);--ten:light-dark(#d42a1c,#ff5a48);--com:light-dark(#1f5fd6,#4a8dff);--none:light-dark(#f4f4f6,#262a38)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip;padding:16px max(16px,calc((100vw - 1240px)/2))}
 button{height:40px;padding:0 13px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--rule);border-radius:8px;cursor:pointer}
@@ -16,7 +16,7 @@ nav{display:grid;gap:8px;position:relative}nav>div,.row{display:flex;flex-wrap:w
 p{margin:12px 0;color:var(--soft);max-width:80ch;min-height:3em}
 main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px 32px;align-items:start}
 #stage{position:relative;margin-top:8px;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#zoom{position:absolute;right:4px;bottom:4px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 24px;max-width:calc(100% - 90px);padding:2px;pointer-events:none}#zoom>div{display:flex;gap:6px;pointer-events:auto}#zoom button{min-width:44px;height:44px;font-size:20px}#zoom #fit,#views button{font-size:15px}
+#zoom{position:absolute;right:4px;bottom:4px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 24px;max-width:calc(100% - 90px);padding:2px;pointer-events:none}#zoom>div{display:flex;gap:6px;pointer-events:auto}#zoom button{min-width:44px;height:44px;font-size:20px}#zoom #fit,#zoom #full,#views button{font-size:15px}
 #say,#means{margin:0;min-height:1.5em;width:100%;max-width:none;padding-left:84px;color:var(--ink)}
 #flag{position:absolute;left:84px;top:4px;display:grid;gap:5px;justify-items:start;width:max-content;max-width:calc(100% - 88px);pointer-events:none}#flag span{background:light-dark(#fff2a8,#574a10);border:1px solid light-dark(#e3c94f,#8a7825);border-radius:8px;padding:5px 12px;font-size:17px;line-height:1.35}#flag.tight{top:66px}#flag i{font-family:Georgia,serif}#flag sub{line-height:0}#means i{font-family:Georgia,serif;line-height:0}#means sub{line-height:0}
 #nope{position:absolute;z-index:3;max-width:min(300px,90%);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .3s}#nope.on{opacity:1}#ask{user-select:none;-webkit-user-select:none;touch-action:none}
@@ -46,12 +46,14 @@ input:is([data-n],[data-a],#th){background:linear-gradient(var(--soft),var(--sof
 .phone .row{flex-wrap:nowrap}.phone #kindrow,.phone #tryrow{gap:0;width:auto;margin:0 -12px;padding:0 0 0 12px}.phone #kindrow{order:3;flex-wrap:wrap}.phone #tryrow{order:4}.phone #kindrow>span,.phone #tryrow>span{width:48px;font-size:14px;flex:none}
 .phone #kinds,.phone #modes{flex:1;overflow-x:auto;gap:6px;padding:4px 12px 4px 2px;scrollbar-width:none}.phone #kinds::-webkit-scrollbar,.phone #modes::-webkit-scrollbar{display:none}.phone .row button{height:36px;padding:0 10px;font-size:15px;flex:none;white-space:nowrap}
 .phone #key{order:-1;width:100%;justify-content:center;margin:4px 0 0;padding-right:12px;font-size:13px;line-height:18px}
-.phone #nodes{order:5;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:6px}.phone label{grid-template-columns:28px minmax(0,1fr) 46px;gap:8px}.phone .amount label,.phone #weight label{grid-template-columns:minmax(0,1fr) 46px!important}.phone .hung fieldset[data-n] label{grid-template-columns:28px 46px}.phone input{height:34px}.phone #pick{display:flex;overflow-x:auto;margin:0 -12px;padding:3px 12px;scrollbar-width:none}.phone #pick button{height:36px;flex:1 0 44px}.phone legend,.phone #each{font-size:15px}.phone small{display:none}.phone #zoomnote{display:block}
+.phone #nodes{order:5;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:6px}.phone label{grid-template-columns:32px minmax(0,1fr) 56px;gap:6px}.phone .amount label,.phone #weight label{grid-template-columns:minmax(0,1fr) 56px!important}.phone .hung fieldset[data-n] label{grid-template-columns:32px 56px}.phone input{height:34px}.phone #pick{display:flex;overflow-x:auto;margin:0 -12px;padding:3px 12px;scrollbar-width:none}.phone #pick button{height:36px;flex:1 0 44px}.phone legend,.phone #each{font-size:15px}.phone small{display:none}.phone #zoomnote{display:block}
 .phone p{order:6;margin:6px 0 0;padding:0;min-height:0;font-size:15px;line-height:1.4}.phone #say,.phone #means{order:6;padding:0;min-height:0;width:auto;font-size:15px}.phone #hint{order:7}.phone #about{order:6}.phone #touch{display:block;order:8}
 .phone #flag{left:8px;top:6px;max-width:calc(100% - 16px)}.phone #flag span{font-size:14px;padding:3px 9px}
 .phone #in,.phone #out,.phone #ask,.phone #views,.phone #ballrow{display:none}.phone #more{display:block}.phone #zoom button{min-width:44px;height:36px;padding:0 10px;font-size:15px}
 .phone .open #views{display:flex;position:absolute;right:2px;bottom:46px}.phone .open #ballrow{display:flex;top:auto;bottom:94px;right:6px;gap:6px}.phone .open #views button{height:40px}.phone #ballrow #zoomnote{top:-24px}.phone .open #views,.phone .open #ballrow{background:var(--bg);padding:4px;border-radius:8px}
 .wide body{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:16px;align-content:start;padding:0 12px 16px 0}.wide body>*,.wide #kindrow,.wide #tryrow,.wide #nodes,.wide p{grid-column:2}.wide #stage{grid-column:1;grid-row:1/span 30;top:0;margin:0;align-self:start;border:0;border-right:1px solid var(--rule)}.wide #kindrow,.wide #tryrow{margin-left:0;padding-left:0}
+.full body{overflow:hidden}.full :is(nav,#color,#nodes,body p,footer,#in,#out,#ask){display:none!important}.full #stage{position:fixed!important;inset:0;z-index:50;margin:0!important;border:0!important;background:var(--bg)}.full svg{touch-action:none}
+.full #key{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:auto;margin:0;padding:3px 8px;background:var(--bg);border-radius:8px;white-space:nowrap;pointer-events:none}.full #flag{top:44px;left:8px}.full #zoom{bottom:calc(4px + env(safe-area-inset-bottom))}
 footer{margin-top:24px;color:var(--soft);font-size:13px}.phone footer{order:99}.wide footer{grid-column:2}
 </style></head><body>
 <nav id="tabs" aria-label="Element type"></nav>
@@ -62,12 +64,12 @@ footer{margin-top:24px;color:var(--soft);font-size:13px}.phone footer{order:99}.
 <p id="means" aria-live="polite"></p>
 <div class="row" id="tryrow"><span>Try</span><div class="row" id="modes" role="group" aria-label="Deform the element"></div></div>
 <p id="say" aria-live="polite"></p></div>
-<div id="stage"><div class="row" id="ballrow"><span>Spheres</span><div class="row" id="balls" role="group" aria-label="Spheres"><button data-m="0">Few</button><button data-m="1">Many</button></div><small id="zoomnote">Zoom in to see the lines</small></div><div id="flag"></div><canvas id="gl" aria-hidden="true"></canvas><svg id="plot" role="img" aria-label="The element, updated by the sliders"></svg><div id="zoom"><div id="views" role="group" aria-label="View"><button>3D</button><button aria-label="Look along x">X</button><button aria-label="Look along y">Y</button><button aria-label="Look along z">Z</button></div><div><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="more" aria-expanded="false">View</button><button id="fit" aria-label="Reset the view">Fit</button><button id="ask" aria-label="Mouse controls" aria-describedby="help">?</button></div></div><div id="help" role="tooltip" hidden></div><div id="nope" role="status"></div></div><p id="about"></p><p id="touch"></p></section><div id="nodes"></div></main>
+<div id="stage"><div class="row" id="ballrow"><span>Spheres</span><div class="row" id="balls" role="group" aria-label="Spheres"><button data-m="0">Few</button><button data-m="1">Many</button></div><small id="zoomnote">Zoom in to see the lines</small></div><div id="flag"></div><canvas id="gl" aria-hidden="true"></canvas><svg id="plot" role="img" aria-label="The element, updated by the sliders"></svg><div id="zoom"><div id="views" role="group" aria-label="View"><button>3D</button><button aria-label="Look along x">X</button><button aria-label="Look along y">Y</button><button aria-label="Look along z">Z</button></div><div><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="more" aria-expanded="false">View</button><button id="full">Full screen</button><button id="fit" aria-label="Reset the view">Fit</button><button id="ask" aria-label="Mouse controls" aria-describedby="help">?</button></div></div><div id="help" role="tooltip" hidden></div><div id="nope" role="status"></div></div><p id="about"></p><p id="touch"></p></section><div id="nodes"></div></main>
 <footer>© 2027 Jeffrey Knutsen. All rights reserved.</footer>
 <script>addEventListener('DOMContentLoaded', () => {
 const $ = id => document.getElementById(id), plot = $('plot');
 // A small screen gets a compact layout: the drawing stays in view on top (or on the left, sideways), and the controls scroll. The class names switch the styles.
-let phone = false, wide = false;
+let phone = false, wide = false, full = false;      // full: only the drawing shows
 const fits = () => { const w = innerWidth, t = matchMedia('(pointer: coarse)').matches, h = $('ruler').offsetHeight || innerHeight; phone = w <= 700 || t && h <= 500; wide = phone && w > h && w > 560; document.documentElement.classList.toggle('phone', phone); document.documentElement.classList.toggle('wide', wide); return h; };
 
 // ---- The elements. X: undeformed corner nodes. dofs: what each node can do. One slider is made per degree of freedom. ----
@@ -119,7 +121,7 @@ const ELEMENTS = {
   brick20: { name: '20-node brick', ...brick, boxes: 5, mids: BRICK_E, range: .2,
     hint: 'Drag any node, or try the buttons. Its edges can curve, like the Q8. Dots at the back are fainter.' }
 };
-const GROUPS = { '1D lines': ['spring', 'bar', 'bar3', 'truss', 'beam', 'frame', 'space'], '2D areas': ['triangle', 'lst', 'q4', 'q8'], '3D solids': ['tetrahedron', 'tet10', 'brick8', 'brick20'] };
+const GROUPS = { 'Lines': ['spring', 'bar', 'bar3', 'truss', 'beam', 'frame', 'space'], 'Areas': ['triangle', 'lst', 'q4', 'q8'], 'Solids': ['tetrahedron', 'tet10', 'brick8', 'brick20'] };
 for (const E of Object.values(ELEMENTS)) E.modes ||= ['Move'];
 for (const E of Object.values(ELEMENTS)) E.nodes = [...E.X, ...(E.mids || []).map(([a, b]) => E.X[a].map((q, i) => (q + E.X[b][i]) / 2))];
 const rangeOf = name => name === 'φx' ? 1.2 : name[0] === 'φ' ? .6 : ELEMENTS[kind].range || .3;
@@ -135,7 +137,7 @@ let tint = 0, mode = null, amt = [], spin = null, turned = [0, 0, 0], last = nul
 let yaw, pitch, zoom, ox, oy;                  // the view: angles, zoom, and how far the center has shifted on screen
 const slim = () => ELEMENTS[kind].dofs.length === 1;    // spring and bars, along the x-axis
 const locked = () => flat() || field, focus = () => field ? [hang ? .6 : .55, hang ? .41 : .36, 0] : ELEMENTS[kind].mid;      // the arrows need a view straight along z
-const home = () => { close = false; if (field) { yaw = pitch = ox = oy = 0; zoom = phone ? hang ? .96 : .95 : hang ? 1.05 : 1.22; return; } yaw = slim() ? -.45 : -.5; pitch = hang ? -.2 : slim() ? .25 : .35; zoom = phone ? { spring: .8, bar: hang ? .9 : 1.05, bar3: hang ? .9 : 1.05, truss: .88, space: .85 }[kind] || 1 : hang ? 1.05 : kind === 'spring' ? 1.1 : slim() || kind === 'space' ? 1.25 : kind === 'truss' ? .88 : 1; ox = 0; oy = hang ? phone ? -24 : -45 : 0; };
+const home = () => { close = false; if (field) { yaw = pitch = ox = oy = 0; zoom = phone ? hang ? .96 : .95 : hang ? 1.05 : 1.22; return; } yaw = slim() ? -.45 : -.5; pitch = hang ? -.2 : slim() ? .25 : .35; zoom = phone ? { bar: hang ? .9 : 1.05, bar3: hang ? .9 : 1.05, truss: .88, space: .85 }[kind] || 1 : hang ? 1.05 : kind === 'spring' ? 1.1 : slim() || kind === 'space' ? 1.25 : kind === 'truss' ? .88 : 1; ox = 0; oy = hang ? phone ? -24 : -45 : 0; };
 // The view buttons turn one axis straight out of the screen. A hanging bar has x pointing down, so its angles differ.
 const Q = Math.PI / 2, VIEWS = () => hang ? { X: [0, -Q], Y: [Q, 0], Z: [0, 0] } : { X: [Q, 0], Y: [0, Q], Z: [0, 0] };
 const view = () => Object.keys(VIEWS()).find(k => Math.hypot(VIEWS()[k][0] - yaw, VIEWS()[k][1] - pitch) < .001);
@@ -147,7 +149,7 @@ const zero = k => ELEMENTS[k].nodes.map(() => ELEMENTS[k].dofs.map(() => 0));
 const val = (n, name) => d[n][ELEMENTS[kind].dofs.indexOf(name)] || 0;
 let keyed = false;                             // arrow keys move in small steps, so they don't snap
 addEventListener('keydown', () => { keyed = true; }, true); addEventListener('pointerdown', () => { keyed = false; }, true);
-const CLOSED = .36, OPEN = 1.64;               // shortest and longest spring. At .36 the coils touch.
+const CLOSED = .36, OPEN = 2.28;               // shortest and longest spring. At .36 the coils touch. 2.28 lets each node go all the way out.
 const set = (n, name, value) => {              // keep to the slider's range, and snap to 0 when close
   const i = ELEMENTS[kind].dofs.indexOf(name), r = Math.max(rangeOf(name), Math.abs(d[n][i] || 0)); let v = Math.min(r, Math.max(-r, value));
   if (i < 0) return;
@@ -480,7 +482,7 @@ function coil(x0, len) {                // a round wire swept along a helix. The
     for (let q = 0; q < Q; q++) { const c = WIRE * Math.cos(2 * Math.PI * q / Q), e = WIRE * Math.sin(2 * Math.PI * q / Q); pos.push(x0 + p.x + c*n.x + e*b.x, p.y + c*n.y + e*b.y, p.z + c*n.z + e*b.z);
       if (k) { const w = (q + 1) % Q, A = (k - 1) * Q, B = k * Q; idx.push(A + q, A + w, B + q, A + w, B + w, B + q); } }
   });
-  const c = tint ? heat((len - 1) / .64, [.6, .65, .72]) : null;      // one color, because the whole spring carries the same force
+  const c = tint ? heat((len - 1) / (OPEN - 1), [.6, .65, .72]) : null;      // one color, because the whole spring carries the same force
   put(pos, idx, tint ? steelPaint : steel, c && { color: Array.from({ length: pos.length }, (_, k) => c[k % 3]) }).computeVertexNormals(); return '';
 }
 const FULL2 = .25;                              // strain that gets full color in the areas and solids
@@ -551,7 +553,7 @@ function arc(name, n, a) {                     // turns counterclockwise about i
 }
 
 function triad() {                             // small axes in the corner, turning with the view
-  const o = [44, H - (phone && hang ? 62 : 44)]; let out = '';
+  const o = flat() ? [44, H - 44] : [52, H - (phone && hang ? 62 : 52)]; let out = '';
   for (const i of flat() ? [0, 1] : [0, 1, 2].sort((a, b) => near[a] - near[b])) { const e = [right[i], -up[i]], l = Math.hypot(...e), t = [o[0] + 30 * e[0], o[1] + 30 * e[1]];
     if (l < .12) out += `<circle cx="${o[0]}" cy="${o[1]}" r="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>` + (near[i] > 0 ? `<circle cx="${o[0]}" cy="${o[1]}" r="2.5" fill="var(--ink)"/>` : `<path d="M${o[0] - 4} ${o[1] - 4}l8 8m0 -8l-8 8" stroke="var(--ink)" stroke-width="2"/>`) + `<text x="${o[0] - 17}" y="${o[1] + 17}" text-anchor="middle">${'xyz'[i]}</text>`;
     else { const n = [e[0] / l, e[1] / l]; out += `<path d="M${o}L${t}M${t[0] - 6*n[0] - 4*n[1]} ${t[1] - 6*n[1] + 4*n[0]}L${t}L${t[0] - 6*n[0] + 4*n[1]} ${t[1] - 6*n[1] - 4*n[0]}" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="${t[0] + 11*n[0]}" y="${t[1] + 11*n[1] + 5}" text-anchor="middle">${'xyz'[i]}</text>`; } }
@@ -560,9 +562,9 @@ function triad() {                             // small axes in the corner, turn
 const write = (id, list) => { const t = list.map(t => `<span>${t.replace(/([εγ])([xyz]+′?)/g, '<i>$1<sub>$2</sub></i>')}</span>`).join(''); if ($(id).dataset.now !== t) { $(id).dataset.now = t; $(id).innerHTML = t; } };
 function draw() {
   const E = ELEMENTS[kind], three = !flat(), turns = E.dofs.includes('φ'), many = !!E.boxes, long = kind === 'beam' || kind === 'frame';
-  const tall = fits(); W = plot.clientWidth; H = phone ? wide ? tall : Math.round(Math.min(W * .95, tall * .5)) : Math.max(E.faces ? 440 : 320, Math.min(W * .7, 520));      // a solid needs more room on a phone, with two rows of buttons
+  const tall = fits(); W = plot.clientWidth; H = full ? $('stage').clientHeight : phone ? wide ? tall : Math.round(Math.min(W * .95, tall * .5)) : Math.max(E.faces ? 440 : 320, Math.min(W * .7, 520));      // a solid needs more room on a phone, with two rows of buttons
   S = Math.min((W - 170) / (long ? 1.15 : 1.5), (H - (long ? 130 : 170)) / (long ? .78 : three ? 1.2 : 1.05)) * zoom;
-  if (phone) S = Math.min((W - (kind === 'frame' ? 170 : long ? 134 : 60)) / (long ? 1.02 : 1.4), (H - (long ? 90 : 84)) / (long ? .78 : E.solid === 'tri' ? 1.27 : three ? 1.12 : 1.05)) * zoom;
+  if (phone) S = Math.min((W - (kind === 'frame' ? 170 : long ? 134 : 60)) / (long ? 1.02 : kind === 'spring' ? 1.95 : full && hang && !field ? .9 : 1.4), (H - (long ? 90 : 84)) / (long ? .78 : E.solid === 'tri' ? three ? 1.36 : 1.27 : three ? 1.12 : 1.05)) * zoom;
   plot.setAttribute('viewBox', `0 0 ${W} ${H}`); plot.style.height = H + 'px';
   const c = Math.cos(yaw), s = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
   right = three ? [c, 0, -s] : [1, 0]; up = three ? [-s*sp, cp, -c*sp] : [0, 1];
@@ -575,10 +577,10 @@ function draw() {
   if (kind === 'spring' && moved) out += X.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5" stroke="var(--soft)" stroke-width="2" style="fill:var(--bg)"/>`).join('');
   out += E.solid ? (three ? solid() : area()) : DRAW[kind](); render();
   const blocks = E.nodes.map((_, n) => { const p = P(place(n)); return [p, p, 25]; }); if (kind === 'truss') blocks.push([P(place(0)), P(place(1)), 13]); if (pick !== null) for (const line of outline) for (let k = 1; k < line.length; k++) blocks.push([line[k - 1], line[k], 12]);
-  $('views').hidden = $('more').hidden = !three || field; $('ballrow').hidden = !E.faces || !gl; write('flag', flags(E));
+  $('views').hidden = $('more').hidden = !three || field || full; $('ballrow').hidden = !E.faces || !gl || full; write('flag', flags(E));
   $('flag').classList.toggle('tight', !!E.faces && W < 700 && !phone);      // below the Spheres buttons on a phone
   if (pick !== null || kind === 'truss') { const o = plot.getBoundingClientRect();      // labels also stay clear of the messages and buttons
-    for (const e of $('stage').querySelectorAll('#flag span, #zoom button, #ballrow button')) { const q = e.getBoundingClientRect(), h = q.height / 2, y = q.top - o.top + h, x = q.left - o.left; if (h) blocks.push([[x + h, y], [Math.max(x + h, x + q.width - h), y], h + 12]); } }
+    for (const e of $('stage').querySelectorAll('#flag span, #zoom button, #ballrow button' + (tint ? ', #key' : ''))) { const q = e.getBoundingClientRect(), h = q.height / 2, y = q.top - o.top + h, x = q.left - o.left; if (h) blocks.push([[x + h, y], [Math.max(x + h, x + q.width - h), y], h + 12]); } }
   if (turns && pick !== null) { const p = P(place(pick)), sg = pick ? 1 : -1, t = tilt(pick); for (const l of [ARM(), ARM() + 22]) { const q = [p[0] + sg*l*Math.cos(t), p[1] - sg*l*Math.sin(t)]; blocks.push([q, q, 22]); } }
   if (kind === 'truss' && axes()) { const o = P(place(pick ?? 0)), a = angle(); blocks.push([o, [o[0] + 104 * Math.cos(a), o[1] - 104 * Math.sin(a)], 12], [o, [o[0] - 74 * Math.sin(a), o[1] - 74 * Math.cos(a)], 12]); }      // the labels stay off x′ and y′ too
   if (pick !== null) {                         // the selected node's axes stay where the node started
@@ -673,8 +675,39 @@ $('tabs').innerHTML = Object.entries(GROUPS).map(([g, list]) => `<div role="grou
 $('menu').innerHTML = Object.entries(GROUPS).map(([g, list]) => `<optgroup label="${g}">${list.map(k => `<option value="${k}">${ELEMENTS[k].name}</option>`).join('')}</optgroup>`).join('');
 $('menu').addEventListener('change', e => { show(e.target.value); location.hash = kind; });
 $('more').addEventListener('click', () => { const on = $('stage').classList.toggle('open'); $('more').setAttribute('aria-expanded', on); });
+// Full screen: the controls go away and the drawing fills the page. The browser's own bars go too, where it allows that.
+let top0 = 0;
+function fill(on) {
+  if (on === full) return; if (on) top0 = scrollY; const s0 = S / zoom; full = on; document.documentElement.classList.toggle('full', on); $('stage').classList.remove('open'); $('more').setAttribute('aria-expanded', false);
+  $('full').textContent = on ? 'Show controls' : 'Full screen'; (on ? $('stage') : $('kindrow')).append($('key')); draw();
+  if (s0) { const k = S / zoom / s0; ox *= k; oy *= k; draw(); } if (!on) scrollTo(0, top0);      // what was in the middle stays there
+}
+$('full').addEventListener('click', () => { const on = !full, root = document.documentElement; fill(on);
+  if (on) root.requestFullscreen?.()?.catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) fill(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && full && pick === null && !document.fullscreenElement) fill(false); });
+addEventListener('resize', () => { if (full) draw(); });
 $('tabs').addEventListener('click', e => { const k = e.target.dataset.k; if (k) { if (k !== kind) { show(k); location.hash = k; } } else if (e.target.id === 'reset') { d = zero(kind); if (hang) load = 0; mode = spin = last = null; turned = [0, 0, 0]; draw(); } });
-addEventListener('hashchange', () => { const k = location.hash.slice(1); if (ELEMENTS[k] && k !== kind) show(k); });
+// Links can open an element already set up, such as #beam&color=ex&v2=.2&full
+//   color=ex, ey, ez, gxy, gyz, gzx (g for the 3D frame's twist, and any color for the spring)
+//   u1, v1, w1, phi1, phi2x, ...: displacements and rotations. bend, stretch, shear, expand, curve, squeeze, turn, move: the Try buttons, with slider values separated by commas
+//   theta: the truss's angle. thick, hang, weight, arrows, swing, many, full, and view=x, y or z
+function visit() {
+  let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) { /* a broken link still opens its element */ }
+  const [k, ...rest] = h.split('&'), set1 = new Map(rest.filter(Boolean).map(q => { const [a, b = ''] = q.split('='); return [a.trim().toLowerCase(), b.trim()]; })), n = key => { const v = parseFloat(set1.get(key)); return Number.isFinite(v) ? v : null; };
+  if (!set1.size) { if (!d || ELEMENTS[k] && k !== kind) show(k); return; }
+  hang = field = lots = false; tint = 0; show(k); const E = ELEMENTS[kind], on = id => $('modes').querySelector(id)?.click();
+  if (n('theta') !== null && kind === 'truss') { point(Math.round((n('theta') % 360 + 360) % 360)); d = zero(kind); }
+  if (set1.has('hang')) on('#hang'); if (hang && n('weight') !== null) { load = Math.min(1, Math.max(0, n('weight') > 1 ? n('weight') / 100 : n('weight'))); d = weight(); }
+  for (const m of E.modes) if (set1.has(m.toLowerCase()) && !hang) { const v = set1.get(m.toLowerCase()).split(',').map(parseFloat), c = TRY[m].s(E); deform(m, set1.get(m.toLowerCase()) ? c.map((q, i) => (v[i] || 0) * (q[4] === '%' && Math.abs(v[i]) > 1 ? .01 : 1)) : null); }
+  const was = keyed; keyed = true; if (!hang) for (let i = 0; i < E.nodes.length; i++) for (const name of E.dofs) { const v = n(name.replace('φ', 'phi')[0] === 'p' ? 'phi' + (i + 1) + name.slice(1) : name + (i + 1)); if (v !== null) set(i, name, v); } keyed = was; pick = null;
+  const c = (set1.get('color') || '').toLowerCase().replace('ε', 'e').replace('γ', 'g').replace(/[′']/g, ''), i = E.colors.findIndex(q => kind === 'spring' ? c && c !== 'none' : c === q.replace('ε', 'e').replace('γ', 'g').replace('′', '').toLowerCase());
+  if (gl && set1.has('color')) { tint = i + 1; if (tint && kind !== 'truss') bare = false; } if (set1.has('thick')) bare = false; if (set1.has('many')) lots = true;
+  if (set1.has('arrows') && E.hung) { on('#field'); if (n('swing') !== null) swing = Math.min(90, Math.max(0, n('swing'))); }
+  const look1 = (set1.get('view') || '').toUpperCase(); if (!locked() && VIEWS()[look1]) look(look1);
+  draw(); if (set1.has('full')) fill(true);
+}
+addEventListener('hashchange', visit);
 $('nodes').addEventListener('input', e => { if (e.target.id === 'load') { load = +e.target.value; d = weight(); } else if (e.target.id === 'sw') swing = 90 - e.target.value; else if (e.target.id === 'th') { point(thetaOf(+e.target.value)); d = zero(kind); mode = pick = null; } else if (e.target.dataset.a) { const i = +e.target.dataset.a, v = +e.target.value * (TRY[mode].s(ELEMENTS[kind])[i][4] === '°' ? -1 : 1), a = [...amt]; a[i] = !keyed && Math.abs(v) < +e.target.max * .05 ? 0 : v; deform(mode, a); } else set(+e.target.dataset.n, e.target.dataset.dof, +e.target.value); draw(); });
 // Let go of the Swing slider, and the arrows settle at the closer end
 let settle = 0;
@@ -753,7 +786,7 @@ for (const t of ['pointerup', 'pointercancel']) plot.addEventListener(t, e => { 
 
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ kind, d, pick, sel, tint, mode, amt, spin, turned, theta, field, bare, swing, hang, load, lots, yaw, pitch, zoom, ox, oy }));
-const start = s => { fits(); if (s?.kind) show(s.kind, s); else show(location.hash.slice(1)); const ro = new ResizeObserver(draw); ro.observe(document.body);
+const start = s => { fits(); if (s?.kind) show(s.kind, s); else visit(); const ro = new ResizeObserver(draw); ro.observe(document.body);
   let was = null; addEventListener('resize', () => { fits(); const now = phone + '' + wide; if (was !== null && now !== was) { home(); draw(); } was = now; }); was = phone + '' + wide; };
 hot?.ready ? hot.ready(start) : start(hot?.data);
 });
