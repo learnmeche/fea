@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<!-- © 2027 Jeffrey Knutsen. All rights reserved. Includes three.js, which has its own MIT license. -->
+<!-- Dr. Jeffrey S. Knutsen, Paul M. Rady Department of Mechanical Engineering, University of Colorado Boulder. Includes three.js, which has its own MIT license. -->
 <title>Element degrees of freedom</title>
 <meta name="description" content="Interactive finite element teaching demo of degrees of freedom. Pick a line element (spring, bar, 3-node bar, truss, beam, frame, 3D frame), a plane element (CST, LST, Q4, Q8) or a solid element (4-node or 10-node tetrahedron, 8-node or 20-node brick), then drag its nodes or use one slider per degree of freedom and watch it deform. Painted rings, circles and spheres show the displacement field, red and blue show strain, and sliders move, rotate, stretch, shear or expand an element. The bars can hang under their own weight.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -61,13 +61,13 @@ input:is([data-n],[data-a],#th){background:linear-gradient(var(--soft),var(--sof
 .wide.full #key{left:8px;transform:none}#gl2,#plot2{display:none}:is(.touring,.layered) :is(#gl2,#plot2){display:block;position:absolute;left:0;top:0;pointer-events:none}.touring :is(#plot,#gl,#gl2,#plot2){opacity:var(--fade,1)}:is(.touring,.layered) :is(#gl2,#plot2){opacity:calc(var(--fade,1)*var(--mix,1))}.mixing #gl{visibility:hidden}.mixing #gl2{z-index:-1}.ended .triad{display:none}.ended.phone :is(#plot,#gl){opacity:0}.touring #zoom,.touring #nodes{display:none!important}
 .touring #stage{overflow:clip}#tour{position:absolute;inset:0;z-index:5;zoom:var(--big,1);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#explore{margin-left:auto}#tourbar{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom);display:flex;align-items:center;gap:20px;padding:8px 16px 14px;background:var(--bg)}#tourtext{flex:1;text-align:center;font-size:19px;line-height:1.35;text-wrap:balance}
 #tour button{height:44px;padding:0 18px;flex:none;transition:background .3s,color .3s}#explore.lit{background:var(--pick);border-color:var(--pick);color:#10131c;font-weight:600}
-#tourend{--t:clamp(34px,min(calc((100dvh/var(--big,1) - 210px)/2),calc((100vw/var(--big,1) - 100px)*.09375)),132px);position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:8px 12px;text-align:center;overflow:auto;animation:appear .5s}#tourend>b{font-size:24px;line-height:1.2}#tour #replay{height:36px;padding:0 20px}
+#tourend{--t:clamp(34px,min(calc((100dvh/var(--big,1) - 210px)/2),calc((100vw/var(--big,1) - 100px)*.09375)),132px);position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:8px 12px;text-align:center;overflow:auto;animation:appear .5s}#tourend>b{font-size:24px;line-height:1.2}#tour #replay{height:36px;padding:0 20px;background:#000;border-color:#CFB87C;color:#CFB87C;font-weight:600}#tour #byline{display:block;position:absolute;margin:0;padding:0;min-height:0;max-width:none;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom));font-size:12px;line-height:16px;color:var(--soft)}
 @keyframes appear{0%{opacity:0;pointer-events:none}99%{pointer-events:none}}.ended #key{display:none}
 #thumbs{display:grid;grid-template-columns:auto auto;gap:8px;justify-items:center}#thumbs section{display:block}#thumbs section:first-child{grid-column:1/-1}#thumbs h2{margin:0 0 2px;font-size:14px;font-weight:600;color:var(--soft);line-height:18px}#thumbs section>div{display:grid;grid-template-columns:repeat(var(--k),calc(var(--t)*4/3));gap:8px}
 #tour #thumbs button{height:auto;padding:2px 0 4px;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden}#thumbs button:hover{border-color:var(--pick)}#thumbs span{display:block;position:relative;height:var(--t);margin:0 auto;aspect-ratio:4/3;max-width:100%;pointer-events:none}#thumbs :is(canvas,svg){position:absolute;inset:0;width:100%;height:100%}#thumbs svg text,#thumbs [stroke-dasharray]{display:none}
 @media(max-width:560px){#tourbar{flex-direction:column;gap:12px;padding-bottom:16px}#tourtext{min-height:4.1em;font-size:18px;display:grid;align-items:center}#explore{margin:0}}
 @media(max-width:560px),(max-width:900px) and (orientation:portrait){#tourend{--t:clamp(34px,min(calc((100vw - 48px)*.1875),calc((100dvh - 330px)/4)),130px)}#tourend>b{font-size:clamp(15px,4.85vw,24px)}#thumbs{grid-template-columns:1fr}#thumbs section>div{grid-template-columns:repeat(4,calc((100vw - 48px)/4))}#tour #thumbs button{font-size:clamp(9px,2.95vw,14px)}}
-@media(max-height:500px){#tourend{gap:4px;padding:4px 8px;--t:clamp(30px,min(calc((100dvh - 172px)/2),calc((100vw - 100px)*.09375)),70px)}#tourend>b{font-size:17px}#thumbs{gap:2px 12px}#thumbs h2{line-height:15px;margin:0;font-size:13px}#tour #replay{height:30px;font-size:14px}#tour #thumbs button{line-height:15px;font-size:12px;padding:0 0 2px}}
+@media(max-height:500px){#tourend{gap:4px;padding:4px 8px;--t:clamp(30px,min(calc((100dvh - 172px)/2),calc((100vw - 100px)*.09375)),70px)}#tourend>b{font-size:17px}#thumbs{gap:2px 12px}#thumbs h2{line-height:15px;margin:0;font-size:13px}#tour #replay{height:30px;font-size:14px}#tour #byline{bottom:2px;font-size:11px;line-height:14px}#tour #thumbs button{line-height:15px;font-size:12px;padding:0 0 2px}}
 footer{margin-top:24px;color:var(--soft);font-size:13px}.phone footer{order:99}.wide footer{grid-column:2}
 </style></head><body>
 <nav id="tabs" aria-label="Element type"></nav>
@@ -78,8 +78,8 @@ footer{margin-top:24px;color:var(--soft);font-size:13px}.phone footer{order:99}.
 <p id="means" aria-live="polite"></p>
 <div class="row" id="tryrow"><span>Try</span><div class="row" id="modes" role="group" aria-label="Deform the element"></div></div>
 <p id="say" aria-live="polite"></p></div>
-<div id="stage"><div class="row" id="ballrow"><span>Spheres</span><div class="row" id="balls" role="group" aria-label="Spheres"><button data-m="0">Few</button><button data-m="1">Many</button></div><small id="zoomnote">Zoom in to see the lines</small></div><div id="flag"></div><canvas id="gl" aria-hidden="true"></canvas><svg id="plot" role="img" aria-label="The element, updated by the sliders"></svg><div id="zoom"><div id="views" role="group" aria-label="View"><button>3D</button><button aria-label="Look along x">X</button><button aria-label="Look along y">Y</button><button aria-label="Look along z">Z</button></div><div><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="more" aria-expanded="false">View</button><button id="full">Full screen</button><button id="eg" hidden>Example</button><button id="undo" hidden>Reset</button><button id="fit" aria-label="Reset the view">Fit</button><button id="ask" aria-label="Mouse controls" aria-describedby="help">?</button></div></div><canvas id="gl2" aria-hidden="true"></canvas><svg id="plot2" aria-hidden="true"></svg><div id="tour" hidden><div id="tourend" hidden><b>15 elements. Pick one and drag a node.</b><div id="thumbs"></div><button id="replay">Replay</button></div><div id="tourbar"><div id="tourtext" aria-live="polite"></div><button id="explore">Explore the app</button></div></div><div id="help" role="tooltip" hidden></div><div id="nope" role="status"></div></div><p id="about"></p><p id="touch"></p></section><div id="nodes"></div></main>
-<footer>© 2027 Jeffrey Knutsen. All rights reserved.</footer>
+<div id="stage"><div class="row" id="ballrow"><span>Spheres</span><div class="row" id="balls" role="group" aria-label="Spheres"><button data-m="0">Few</button><button data-m="1">Many</button></div><small id="zoomnote">Zoom in to see the lines</small></div><div id="flag"></div><canvas id="gl" aria-hidden="true"></canvas><svg id="plot" role="img" aria-label="The element, updated by the sliders"></svg><div id="zoom"><div id="views" role="group" aria-label="View"><button>3D</button><button aria-label="Look along x">X</button><button aria-label="Look along y">Y</button><button aria-label="Look along z">Z</button></div><div><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="more" aria-expanded="false">View</button><button id="full">Full screen</button><button id="eg" hidden>Example</button><button id="undo" hidden>Reset</button><button id="fit" aria-label="Reset the view">Fit</button><button id="ask" aria-label="Mouse controls" aria-describedby="help">?</button></div></div><canvas id="gl2" aria-hidden="true"></canvas><svg id="plot2" aria-hidden="true"></svg><div id="tour" hidden><div id="tourend" hidden><b>15 elements. Pick one and drag a node.</b><div id="thumbs"></div><button id="replay">Replay</button><div id="byline">Dr. Jeffrey S. Knutsen · University of Colorado Boulder</div></div><div id="tourbar"><div id="tourtext" aria-live="polite"></div><button id="explore">Explore the app</button></div></div><div id="help" role="tooltip" hidden></div><div id="nope" role="status"></div></div><p id="about"></p><p id="touch"></p></section><div id="nodes"></div></main>
+<footer>Dr. Jeffrey S. Knutsen, Paul M. Rady Department of Mechanical Engineering, University of Colorado Boulder</footer>
 <script>addEventListener('DOMContentLoaded', () => {
 const $ = id => document.getElementById(id), plot = $('plot');
 // A small screen gets a compact layout: the drawing stays in view on top (or on the left, sideways), and the controls scroll. The class names switch the styles.
@@ -157,7 +157,7 @@ const lift = () => phone && hang && field && !full && !tour ? -20 : 0;      // a
 const home = () => { close = false; if (field) { yaw = pitch = ox = 0; oy = lift(); zoom = phone ? hang ? .96 : .95 : hang ? 1.05 : 1.22; return; } yaw = slim() ? -.45 : -.5; pitch = hang ? -.2 : slim() ? .25 : .35; zoom = phone ? { bar: hang ? .9 : 1.05, bar3: hang ? .9 : 1.05, truss: .88, space: .85 }[kind] || 1 : hang ? 1.05 : kind === 'spring' ? 1.1 : slim() || kind === 'space' ? 1.25 : kind === 'truss' ? .88 : 1; ox = 0; oy = hang ? phone ? -24 : -45 : 0; };
 // The view buttons turn one axis straight out of the screen. A hanging bar has x pointing down, so its angles differ.
 const Q = Math.PI / 2, VIEWS = () => hang ? { X: [0, -Q], Y: [Q, 0], Z: [0, 0] } : { X: [Q, 0], Y: [0, Q], Z: [0, 0] };
-const view = () => Object.keys(VIEWS()).find(k => Math.hypot(VIEWS()[k][0] - yaw, VIEWS()[k][1] - pitch) < .001);
+const view = () => Object.keys(VIEWS()).find(k => Math.hypot(Math.sin((VIEWS()[k][0] - yaw) / 2), VIEWS()[k][1] - pitch) < .001);
 let close = false;                             // looking down a line element's own axis, it's drawn larger
 const look = k => { const keep = [zoom, ox, oy], was = close, z = k === 'X' && (slim() || kind === 'space') && !hang; home(); if (z) { zoom = 3; } else if (!was) [zoom, ox, oy] = keep; close = z; if (VIEWS()[k]) [yaw, pitch] = VIEWS()[k]; };
 // Hanging: the exact displacement is e(s - s²/2), where e is the strain at the top: .6 at full weight. The end moves e/2 and the middle .375e.
@@ -348,7 +348,7 @@ try { gl = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: tr
 const css = name => { $('stage').style.color = `var(--${name})`; const c = getComputedStyle($('stage')).color.match(/[\d.]+/g).slice(0, 3).map(v => v / 255); $('stage').style.color = ''; return c; };
 const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 100), sun = new THREE.DirectionalLight('#fff', .75), sky = new THREE.HemisphereLight('#fff', '#8088a8', .55);
 let faded = 0, fadeLines = () => {}, ghost, tiny, tinyPaint, cap, capPaint;     // faded: how dark the lines on the small spheres are, from 0 to 1
-let things = [], steel, steelPaint, glass, paint, ball, ballPaint, rod, rodPaint, rim, first, wall, bent3, bentPaint;
+let things = [], steel, steelPaint, glass, paint, ball, ballPaint, rod, rodPaint, rim, wall, bent3, bentPaint;
 if (gl) {
   gl.outputEncoding = THREE.sRGBEncoding; scene.add(sun, sun.target, sky);
   const room = new THREE.Scene(), box = new THREE.BoxGeometry(1, 1, 1);      // a small lit room, only for reflections on the steel
@@ -368,7 +368,7 @@ if (gl) {
   tiny = new THREE.MeshLambertMaterial({ map: soft }); tinyPaint = new THREE.MeshLambertMaterial({ map: soft, vertexColors: true });
   ball = new THREE.MeshLambertMaterial({ map: lines }); ballPaint = new THREE.MeshLambertMaterial({ map: lines, vertexColors: true });
   const rings = canvas(1024, 4, g => { for (let k = 1; k < 12; k++) g.fillRect(1024 * k / 12 - 4, 0, 8, 4); });     // each bar has 11 rings, evenly spaced when it isn't loaded
-  rod = steel.clone(); rod.map = rings; rod.roughness = .42; rod.color.set('#7d899e'); rodPaint = new THREE.MeshLambertMaterial({ map: rings, vertexColors: true }); rim = new THREE.MeshBasicMaterial({ side: THREE.BackSide }); first = new THREE.MeshLambertMaterial({ map: rings, transparent: true, opacity: .4 }); wall = new THREE.MeshLambertMaterial({ color: '#8a93a8' });
+  rod = steel.clone(); rod.map = rings; rod.roughness = .42; rod.color.set('#7d899e'); rodPaint = new THREE.MeshLambertMaterial({ map: rings, vertexColors: true }); rim = new THREE.MeshBasicMaterial({ side: THREE.BackSide }); wall = new THREE.MeshLambertMaterial({ color: '#8a93a8' });
   const dots = canvas(2048, 1024, g => {       // wrapped around the 3D frame: four rows of circles, each with a cross
     g.lineWidth = 8; for (let j = 0; j < 4; j++) { for (let k = 0; k < 10; k++) { const x = 2048 * (k + .5) / 10, y = 128 + 256 * j; g.beginPath(); g.ellipse(x, y, 76, 86, 0, 0, 7); g.moveTo(x - 76, y); g.lineTo(x + 76, y); g.moveTo(x, y - 86); g.lineTo(x, y + 86); g.stroke(); } }
     });
@@ -419,6 +419,7 @@ function tube(at, value, mat, R) {                // a round bar. at(s): the poi
   for (const s of [0, 1]) { const k = pos.length / 3; point(s, 0, 0); for (let q = 0; q < Q; q++) { point(s, R, q); const w = (q + 1) % Q; idx.push(...(s ? [k, k + 1 + q, k + 1 + w] : [k, k + 1 + w, k + 1 + q])); } }
   put(pos, idx, mat, { uv, color }).computeVertexNormals();
 }
+function edged(at, x, R) { const g = 1.5 / S, t = less(x[1], x[0]), l = Math.hypot(...t) || 1; tube(s => at(s).map((v, i) => v + (2*s - 1) * g * t[i] / l), () => 0, rim, R + g); }      // a thin dark edge, so a bar's highlight doesn't fade into the page
 function round() {                             // bars and truss, with a faint copy where the bar started
   const E = ELEMENTS[kind], x = E.nodes.map((_, n) => pad(place(n))), X = E.X.map(pad), at = s => { const N = simplex(line(s), E.mids); return [0, 1, 2].map(c => N.reduce((t, q, k) => t + q * x[k][c], 0)); };
   if (!gl) return `<path d="M${P(place(0))}L${P(place(1))}" stroke="var(--ink)" stroke-width="28" opacity=".3"/>`;
@@ -426,8 +427,7 @@ function round() {                             // bars and truss, with a faint c
   const u = d.map(q => q[0]), L = less(X[1], X[0]), e = kind === 'bar3' ? s => (4*s - 3) * u[0] + (4*s - 1) * u[1] + (4 - 8*s) * u[2] : () => Math.hypot(...less(x[1], x[0])) / Math.hypot(...L) - 1;
   if (bare) { const q = e(0) / .3, rest = [.6, .65, .72], c = tint ? (heat(q), rest.map((v, i) => Math.round(255 * (v + glow * Math.min(1, Math.abs(q)) * (ramp[q > 0 ? 'ten' : 'com'][i] - v))))) : null;
     return `<path d="M${P(place(0))}L${P(place(1))}" stroke="${c ? `rgb(${c})` : 'var(--ink)'}" stroke-width="${c ? 7 : 4}"/>`; }
-  const R = kind === 'truss' ? .05 : .07; tube(at, s => e(s) / (hang ? .6 : .3), tint ? rodPaint : rod, R);
-  { const g = 1.5 / S, t = less(x[1], x[0]), l = Math.hypot(...t) || 1; tube(s => at(s).map((v, i) => v + (2*s - 1) * g * t[i] / l), () => 0, rim, R + g); }      // a thin dark edge, so the bar's highlight doesn't fade into the page
+  const R = kind === 'truss' ? .05 : .07; tube(at, s => e(s) / (hang ? .6 : .3), tint ? rodPaint : rod, R); edged(at, x, R);
   if (!tint && !hang && !field) tube(s => X[0].map((v, i) => v + s * L[i]), () => 0, glass, R * .99);
   if (kind === 'truss' || !hang && !field) return '';
   if (hang) for (const y of field ? [0, FIRST()] : [0]) { const g = new THREE.BoxGeometry(.05, field ? .3 : .4, .4); g.translate(-.026, y, 0); put([...g.attributes.position.array], [...g.index.array], wall).computeVertexNormals(); }
@@ -440,10 +440,10 @@ const FIRST = () => hang ? -.82 : .82, AXIS = () => hang ? -.41 : .41, own3 = ()
 let spots = [];                                // where each stripe, dot and arrow is on screen, for pointing at them
 function arrows(now, R) {
   const first0 = FIRST(), axis = AXIS(), r = hang ? -R : R;      // r points from the stretched bar to the original one
-  tube(s => [s, first0, 0], () => 0, first, R);
+  { const at = s => [s, first0, 0]; tube(at, () => 0, tint ? rodPaint : rod, R); edged(at, [at(0), at(1)], R); }      // drawn just like the stretched bar when nothing has moved
   const a = swing * Math.PI / 180, tip = s => { const u = now(s) - s; return [s + u * Math.cos(a), axis + u * Math.sin(a), 0]; }, seg = (p, q, c, w, more = '') => `<path d="M${P(p)}L${P(q)}" stroke="var(--${c})" stroke-width="${w}"${more}/>`;
   const folds = kind === 'bar3' ? steps(120).filter(s => grade(s) < -1) : [], down = Math.max(0, 1 - swing / 25);      // the dotted lines down from the tips only fit when the arrows lie along the bar
-  const lit = k => piece === k || pick !== null && own3()[pick] === k; let edge = `<path d="M${P([0, first0 - R, 0])}L${P([1, first0 - R, 0])}L${P([1, first0 + R, 0])}L${P([0, first0 + R, 0])}Z" fill="none" stroke="var(--soft)" stroke-width="1"/>`, out = '', top = ''; spots = [];
+  const lit = k => piece === k || pick !== null && own3()[pick] === k; let out = '', top = ''; spots = [];
   for (let k = 0; k <= 12; k++) {
     const s = k / 12, on = lit(k), c = on ? 'pick' : 'ink', x = now(s), p = P([s, axis, 0]), q = P(tip(s)), m = Math.hypot(q[0] - p[0], q[1] - p[1]), thick = own3().includes(k) || on ? 3 : 1.5; let one = '';
     one += seg([s, first0 - r, 0], [s, axis, 0], on ? 'pick' : 'soft', on ? 1.5 : 1, ' stroke-dasharray="2 4"');
@@ -457,7 +457,7 @@ function arrows(now, R) {
     spots.push([[P([x, -R, 0]), P([x, R, 0])], [P([s, axis, 0]), P([s, first0 + r, 0])], [p, q], ...(hang && swing < 8 ? [[q, P([x, r, 0])]] : [])]);
   }
   const zero = seg([0, axis, 0], [1, axis, 0], 'soft', 1.5), o = P([0, axis, 0]);
-  return edge + zero + (piece === null ? out : `<g opacity=".3">${out}</g>`) + (swing > 10 || folds.length > 1 ? `<path d="${path(steps(60).map(s => P(tip(s))))}" fill="none" stroke="var(--ink)" stroke-width="2"/>${folds.length > 1 ? `<path d="${path(folds.map(s => P(tip(s))))}" fill="none" stroke="var(--pick)" stroke-width="5" stroke-linecap="round"/>` : ''}` : '') + top + `<text x="${o[0] - (hang ? 0 : 11)}" y="${o[1] + (hang ? -9 : 18)}" text-anchor="middle" style="font-style:normal">0</text>`;
+  return zero + (piece === null ? out : `<g opacity=".3">${out}</g>`) + (swing > 10 || folds.length > 1 ? `<path d="${path(steps(60).map(s => P(tip(s))))}" fill="none" stroke="var(--ink)" stroke-width="2"/>${folds.length > 1 ? `<path d="${path(folds.map(s => P(tip(s))))}" fill="none" stroke="var(--pick)" stroke-width="5" stroke-linecap="round"/>` : ''}` : '') + top + `<text x="${o[0] - (hang ? 0 : 11)}" y="${o[1] + (hang ? -9 : 18)}" text-anchor="middle" style="font-style:normal">0</text>`;
 }
 const pointed = (x, y) => { let best = null, near = 12; spots.forEach((set, k) => set.forEach(([a, b]) => { const e = [b[0] - a[0], b[1] - a[1]], t = Math.min(1, Math.max(0, ((x - a[0]) * e[0] + (y - a[1]) * e[1]) / (e[0]**2 + e[1]**2 || 1))), l = Math.hypot(a[0] + t * e[0] - x, a[1] + t * e[1] - y); if (l < near) { near = l; best = k; } })); return best; };
 const DEPTH = .07, FULL = .2;                  // half the depth of the beam and frames, and the strain that gets full color
@@ -595,6 +595,10 @@ const arrow = (a, b, label, tone = 'pick') => { const l = Math.hypot(b[0] - a[0]
 const room = (p, blocks) => Math.min(...blocks.map(([a, b, r]) => { const e = [b[0] - a[0], b[1] - a[1]], t = Math.min(1, Math.max(0, ((p[0] - a[0]) * e[0] + (p[1] - a[1]) * e[1]) / (e[0]**2 + e[1]**2 || 1))); return Math.hypot(a[0] + t * e[0] - p[0], a[1] + t * e[1] - p[1]) - r; }));
 const tag = (text, spots, blocks) => { const q = spots.find(p => room(p, blocks) >= 0) || spots.reduce((m, p) => room(p, blocks) > room(m, blocks) ? p : m); blocks.push([q, q, 22]); return `<text x="${q[0]}" y="${q[1] + 5}" text-anchor="middle">${text}</text>`; };
 const beside = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 8) return []; const e = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], at = (u, v) => [b[0] + u * e[0] - v * e[1], b[1] + u * e[1] + v * e[0]]; return [at(15, 0), at(-2, 19), at(-2, -19), at(-18, 19), at(-18, -19), at(34, 0), at(48, 0), at(-34, 21), at(-34, -21)]; };
+const turnMark = (o, a) => {                   // the curved arrow from x to x′
+  const to = (g, l) => [o[0] + l * Math.cos(g), o[1] - l * Math.sin(g)], h = to(a, 46), k = to(a - .2, 46), f = Math.hypot(h[0] - k[0], h[1] - k[1]), e = [(h[0] - k[0]) / f, (h[1] - k[1]) / f];
+  return `<path d="M${o}L${to(0, 56)}" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="${path(steps(60).map(t => to(t * a, 46)))}" fill="none" stroke="var(--local)" stroke-width="2"/>${a > .25 ? `<path d="M${h}L${h[0] - 9*e[0] - 4*e[1]} ${h[1] - 9*e[1] + 4*e[0]}L${h[0] - 9*e[0] + 4*e[1]} ${h[1] - 9*e[1] - 4*e[0]}Z" fill="var(--local)"/>` : ''}`;
+};
 const sub = (c, n) => `${c[0]}<tspan dy="4" font-size="11">${n + 1}${c.slice(1)}</tspan>`;
 const tilt = n => { const w = own(); return turned[2] + Math.atan2(w[n][2], 1 + w[1][0] - w[0][0]); };
 const ARM = () => phone ? 46 : 62;             // from a node to its open dot
@@ -626,7 +630,7 @@ function draw() {
   // above the original bar: the legend, and the message when there is no room for it on the left
   padT = full && field && !hang && !wide ? (tint ? 30 : 0) + (W < 900 && kind === 'bar3' ? W < 560 ? 62 : 36 : 0) : full && wide && (tint || tour) ? 26 : 0; const w = W - padR, h = H - padB - padT; S = Math.min((w - 170) / (long ? 1.15 : 1.5), (h - (full ? hang ? 160 : 110 : long ? 130 : 170)) / (long ? full ? .62 : .78 : three ? 1.2 : 1.05)) * zoom;
   if (phone) S = Math.min((w - (kind === 'frame' ? 170 : long ? 134 : 60)) / (long ? 1.02 : kind === 'spring' ? 1.95 : full && hang && !field ? .9 : 1.4), (h - (full && wide ? hang ? 44 : 64 : long ? 90 : 84)) / (full && wide && hang ? 1.4 : full && wide && !field && kind !== 'truss' ? long ? .62 : slim() ? .75 : kind === 'space' ? .9 : E.solid === 'tri' ? three ? 1.25 : 1.35 : three ? 1.15 : .88 : long ? .78 : E.solid === 'tri' ? three ? 1.36 : 1.27 : three ? 1.12 : 1.05)) * zoom;
-  if (phone && hang && field && !full) S = Math.min(S, (H - 98) / 1.3 * zoom / .96);      // the full stretch fits above the buttons
+  if (phone && hang && !full) S = Math.min(S, (H - (field ? 98 : 110)) / 1.3 * zoom / (field ? .96 : .9));      // the full stretch fits above the buttons
   plot.setAttribute('viewBox', `0 0 ${W} ${H}`); plot.style.height = H * big + 'px';
   const c = Math.cos(yaw), s = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
   right = three ? [c, 0, -s] : [1, 0]; up = three ? [-s*sp, cp, -c*sp] : [0, 1];
@@ -649,9 +653,15 @@ function draw() {
   if (pick !== null) {                         // the selected node's axes stay where the node started
     const a = P(E.nodes[pick]), space = kind === 'space', ends = []; out += '<g class="axes">';
     if (slim()) {                              // spring and bars: the real displacement, from where the node started to where it is
-      const b = P(place(pick)), m = Math.hypot(b[0] - a[0], b[1] - a[1]), t = P([place(pick)[0], hang ? .1 + 14 / S : -.1 - 14 / S, 0]);
-      if (m > 24) out += arrow(a, [a[0] + (b[0] - a[0]) * (1 - 15 / m), a[1] + (b[1] - a[1]) * (1 - 15 / m)], '');
-      out += `<text x="${t[0]}" y="${t[1] + 5}" text-anchor="middle">${sub('u', pick)}</text>`;
+      const b = P(place(pick)), m = Math.hypot(b[0] - a[0], b[1] - a[1]), o = P([0, 0, 0]), ax = P([1, 0, 0]).map((v, i) => v - o[i]), l = Math.hypot(...ax), e = l > S / 20 ? ax.map(v => v / l) : [1, 0], g = .085 * S + 17;
+      const n = e[0] > .001 || hang ? [-e[1], e[0]] : [e[1], -e[0]], f = hang ? -1 : 1, u = [n[0] * f, n[1] * f], out1 = p => p[0] < 12 || p[1] < 12 || p[0] > W - 12 || p[1] > H - padB - 12, inner = list => { const q = list.filter(p => !out1(p)); return q.length ? q : list; }, off = (q, k) => [b[0] + q * u[0] + k * e[0], b[1] + q * u[1] + k * e[1]];      // u: across the bar on screen, below it or to the right of a hanging one
+      if (m > 24 && out1(a) && !out1(b)) {      // zoomed in, with the starting point off the screen: a short arrow beside the bar shows the way the node went
+        const w = (b[0] - a[0]) * e[0] + (b[1] - a[1]) * e[1] < 0 ? -1 : 1, q = [g, -g].find(q => !out1(off(q, 0)) && !out1(off(q, 62 * w))) ?? g, tip = off(q, 44 * w); out += arrow(off(q, 0), tip, '') + tag(sub('u', pick), inner([off(q, 62 * w), off(q * 1.5, 22 * w)]), []);
+      } else if (out1(b) && !out1(a)) {         // the node itself is off the screen: the arrow points at it
+        const c = [0, 1].map(i => b[i] - a[i]), k = Math.min(...[0, 1].map(i => c[i] > 0 ? ([W, H - padB][i] - 14 - a[i]) / c[i] : c[i] < 0 ? (14 - a[i]) / c[i] : 9)), q = [a[0] + k * c[0], a[1] + k * c[1]];
+        out += arrow(a, q, '') + tag(sub('u', pick), inner([g, -g].flatMap(v => [.5, .2, .8].map(t => [a[0] + t * k * c[0] + v * u[0], a[1] + t * k * c[1] + v * u[1]]))), blocks);
+      } else { if (m > 24) out += arrow(a, [a[0] + (b[0] - a[0]) * (1 - 15 / m), a[1] + (b[1] - a[1]) * (1 - 15 / m)], '');
+        out += tag(sub('u', pick), inner([off(g, 0), off(-g, 0), off(g, -30), off(g, 30), off(-g, -30), off(-g, 30)]), blocks); }
     } else if (three) {                        // solids and the 3D frame: the positive directions
       for (const name of E.dofs) { const i = 'uvw'.indexOf(name); if (i >= 0) { const l = space ? REACH() : full ? Math.min(66, Math.max(30, (a[1] - 34) / Math.max(.1, up[1]))) : 66; ends.push([[a[0] + l * right[i], a[1] - l * up[i]], name]); } }
       for (const [b] of ends) { out += arrow(a, b, ''); blocks.push([a, b, 12]); }
@@ -673,9 +683,11 @@ function draw() {
       out += arc(name, pick, a) + tag(sub(name, pick), [[1, 0], [-1, 0], [1, 14], [-1, 14], [1, -14], [-1, -14]].map(([m, n]) => [q[0] - m * side * 38 * e[1] / l + n * e[0] / l, q[1] + m * side * 38 * e[0] / l + n * e[1] / l]), blocks); }
     out += `<circle cx="${a[0]}" cy="${a[1]}" r="4" fill="var(--pick)"/></g>`;
   }
+  if (kind === 'truss' && aiming && shifted()) { const o = P(E.nodes[0]), a = theta * Math.PI / 180;      // θ belongs to the original position, so that's where it shows while it changes
+    out += `<g class="axes local">${turnMark(o, a)}${a > .12 ? tag('θ', [.5, .4, .6, .3, .7, .2, .8].map(t => [o[0] + 64 * Math.cos(a * t), o[1] - 64 * Math.sin(a * t)]), blocks) : ''}</g>`; }
   if (kind === 'truss' && axes()) {      // the truss's own axes, turning with it, and the angle from x to x′
-    const o = P(place(pick ?? 0)), a = angle(), to = (g, l) => [o[0] + l * Math.cos(g), o[1] - l * Math.sin(g)], xt = to(a, 104), yt = to(a + Math.PI / 2, 74), h = to(a, 46), k = to(a - .2, 46), f = Math.hypot(h[0] - k[0], h[1] - k[1]), e = [(h[0] - k[0]) / f, (h[1] - k[1]) / f];
-    out += `<g class="axes local">${shifted() ? '' : `<path d="M${o}L${to(0, 56)}" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="${path(steps(60).map(t => to(t * a, 46)))}" fill="none" stroke="var(--local)" stroke-width="2"/>${a > .25 ? `<path d="M${h}L${h[0] - 9*e[0] - 4*e[1]} ${h[1] - 9*e[1] + 4*e[0]}L${h[0] - 9*e[0] + 4*e[1]} ${h[1] - 9*e[1] - 4*e[0]}Z" fill="var(--local)"/>` : ''}`}${arrow(o, xt, '', 'local')}${arrow(o, yt, '', 'local')}`;
+    const o = P(place(pick ?? 0)), a = angle(), to = (g, l) => [o[0] + l * Math.cos(g), o[1] - l * Math.sin(g)], xt = to(a, 104), yt = to(a + Math.PI / 2, 74);
+    out += `<g class="axes local">${shifted() ? '' : turnMark(o, a)}${arrow(o, xt, '', 'local')}${arrow(o, yt, '', 'local')}`;
     blocks.push([o, xt, 12], [o, yt, 12]);
     out += tag('x′', beside(o, xt), blocks) + tag('y′', beside(o, yt), blocks) + (a > .12 && !shifted() ? tag('θ', [.5, .4, .6, .3, .7, .2, .8].map(t => to(a * t, 64)), blocks) : '') + '</g>';
   }
@@ -698,13 +710,13 @@ function draw() {
   $('hint').textContent = hang ? E.hung : bare && kind !== 'truss' ? kind === 'space' ? 'Click a node to see its three displacements and three rotations. Drag the node to move it, or drag a curved arrow to rotate it.' : 'Drag a solid dot to move a node, or an open dot to rotate it.' : E.hint; $('say').textContent = caption(E);
   $('kindrow').hidden = $('means').hidden = !E.colors || !gl; { const v = view() || (Math.hypot(yaw - (slim() ? -.45 : -.5), pitch - (hang ? -.2 : slim() ? .25 : .35)) < .001 ? '3D' : ''); $('views').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === v)); }
   $('touch').textContent = field ? 'Slide a finger over the stripes to follow one. Use two fingers to zoom or move the drawing.' : three ? 'Drag with one finger to turn the drawing. Use two to zoom or move it.' : 'Use two fingers to zoom or move the drawing.'; $('menu').value = kind;
-  $('help').innerHTML = (locked() ? [['Drag', 'move the view'], ['Mouse wheel', 'zoom']] : [['Drag or middle button', 'turn the view'], ['Right-drag or Ctrl + drag', 'move the view'], ['Mouse wheel', 'zoom']]).map(q => `<b>${q[0]}</b><span>${q[1]}</span>`).join('');
+  $('help').innerHTML = (locked() ? [['Drag', 'move the view'], ['Mouse wheel', 'zoom']] : [['Drag or middle button', 'turn the view'], ['Right-drag or Ctrl + drag', 'move the view'], ['Arrow keys', 'turn 15° after a click here'], ['Shift + arrow key', 'turn 90°'], ['Mouse wheel', 'zoom']]).map(q => `<b>${q[0]}</b><span>${q[1]}</span>`).join('');
   $('balls').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', +lots === k));
   $('modes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t ? mode === b.dataset.t : { field, bare: !bare, hang }[b.id]));
   $('kinds').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', tint === k));
   write('about', notes(E)); write('means', [meaning(E)]);
   $('pick')?.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', sel === n));
-  $('zoomnote').hidden = !lots || faded >= .5; $('swing').hidden = !field; $('sw').value = 90 - swing; $('aim').hidden = kind !== 'truss'; $('aim').style.opacity = shifted() ? .4 : 1; if (thetaOf(+$('th').value) !== theta) $('th').value = theta > 180 ? 360 - theta : -theta; $('tho').textContent = theta + '°';
+  $('zoomnote').hidden = !lots || faded >= .5; $('swing').hidden = !field; $('sw').value = 90 - swing; $('aim').hidden = kind !== 'truss'; if (!aiming && thetaOf(+$('th').value) !== theta) $('th').value = theta > 180 ? 360 - theta : -theta; $('tho').textContent = Math.round(theta) % 360 + '°';
   $('each').hidden = hang || crowd || !(mode || E.boxes); $('each').classList.toggle('ruled', !!mode || kind === 'truss');
   const md = mode, T = md && TRY[md].s(E), key = md ? kind + md : ''; $('amounts').hidden = !md;
   if ($('amounts').dataset.key !== key) { $('amounts').dataset.key = key; $('amounts').innerHTML = md ? `<legend>${label(md)}</legend>` + T.map(([name, max, lo, hi, unit], i) => `<div class="amount">${name ? `<b>${name.replace('Rotate the whole element', 'Rotate<span> the whole element</span>')}</b>` : ''}<label for="a${i}"><input type="range" id="a${i}" data-a="${i}" data-key="${unit === '°' ? 1 : .01}" min="${-max}" max="${max}" step="${unit === '°' ? .1 : .0005}" aria-label="${name || label(md)}"><output id="ao${i}"></output></label><div><span>${lo}</span><span>${hi}</span></div></div>`).join('') + `<small>${movers(E, md)}</small>` : ''; }
@@ -724,9 +736,10 @@ function dock(n) {
   was3 = [size, many]; if (Math.abs(b - padB) > 1 || Math.abs(c - padR) > 1) { padB = b; padR = c; draw(); }
 }
 
+let aiming = 0, aimed = 0;                       // aiming: not 0 while the θ slider moves
 const thetaOf = p => (360 - p) % 360;            // the θ slider has 0° in the middle, and right turns the truss clockwise
 function show(k, keep) {      // a new element starts from its original shape. Only the color carries over, and the weight between the two bars.
-  halt(); piece = prior = kept = null;
+  halt(); piece = prior = kept = null; cancelAnimationFrame(aiming); clearTimeout(aimed); aiming = 0;
   const same = c => /^[εγ]/.test(c) ? c.replace('′', '') : 'εx', before = tint ? same(ELEMENTS[kind].colors[tint - 1]) : null; kind = ELEMENTS[k] ? k : 'spring'; const E = ELEMENTS[kind];
   const fits = keep?.d?.length === E.nodes.length && keep.d.every(row => row.length === E.dofs.length);
   hang = !!E.hung && !!(keep ? keep.hang : hang); field = !!E.hung && !!(keep ? keep.field : hang && field); if (!keep) { swing = 90; load = hang ? load : .8; point(30); } if (keep) { lots = !!keep.lots; load = keep.load ?? load; }
@@ -894,7 +907,15 @@ addEventListener('hashchange', visit);
 for (const t of ['keydown', 'pointerdown']) $('nodes').addEventListener(t, e => { const q = e.target; if (q.dataset.key && (t === 'pointerdown' || /^(Arrow|Page)/.test(e.key))) { q.dataset.fine ||= q.step; q.step = t === 'keydown' ? q.dataset.key : q.dataset.fine; } }, true);
 // One redraw per screen refresh is enough, however often the mouse reports
 let due = 0; const soon = () => { due ||= requestAnimationFrame(() => { due = 0; draw(); }); };
-$('nodes').addEventListener('input', e => { if (e.target.id === 'load') { load = +e.target.value; d = weight(); } else if (e.target.id === 'sw') swing = 90 - e.target.value; else if (e.target.id === 'th') { point(thetaOf(+e.target.value)); d = zero(kind); mode = pick = null; } else if (e.target.dataset.a) { const i = +e.target.dataset.a, v = +e.target.value * (TRY[mode].s(ELEMENTS[kind])[i][4] === '°' ? -1 : 1), a = [...amt]; a[i] = !keyed && Math.abs(v) < +e.target.max * .05 ? 0 : v; deform(mode, a); } else set(+e.target.dataset.n, e.target.dataset.dof, +e.target.value); soon(); });
+$('nodes').addEventListener('input', e => { if (e.target.id === 'load') { load = +e.target.value; d = weight(); } else if (e.target.id === 'sw') swing = 90 - e.target.value; else if (e.target.id === 'th') return aim(+e.target.value); else if (e.target.dataset.a) { const i = +e.target.dataset.a, v = +e.target.value * (TRY[mode].s(ELEMENTS[kind])[i][4] === '°' ? -1 : 1), a = [...amt]; a[i] = !keyed && Math.abs(v) < +e.target.max * .05 ? 0 : v; deform(mode, a); } else set(+e.target.dataset.n, e.target.dataset.dof, +e.target.value); soon(); });
+// The truss's angle settles on a multiple of 15° when the slider is within 2° of one, gliding there so that it doesn't jump. The nodes keep their displacements.
+function aim(p) {
+  const near15 = 15 * Math.round(p / 15), goal = !keyed && Math.abs(p - near15) <= 2 ? near15 : p, calm = keyed || matchMedia('(prefers-reduced-motion: reduce)').matches; halt(); mode = last = null; clearTimeout(aimed); cancelAnimationFrame(aiming); let at = theta > 180 ? 360 - theta : -theta, was = performance.now(); if (Math.abs(at - p) > 180) at += at < p ? 360 : -360;
+  const go = t => { at += (goal - at) * (1 - Math.exp(-Math.max(0, t - was) / 35)); was = t; if (calm || Math.abs(goal - at) < .1) at = goal; point(((-at % 360) + 360) % 360); aiming = requestAnimationFrame(at === goal ? () => {} : go); draw(); };
+  aiming = requestAnimationFrame(go); if (keyed) aimed = setTimeout(aimEnd, 1200);
+}
+function aimEnd() { clearTimeout(aimed); if (!aiming) return; const end = () => { aiming = 0; if (kind === 'truss') draw(); }; aimed = setTimeout(end, keyed ? 0 : 400); }      // the θ mark stays a moment longer
+$('nodes').addEventListener('change', e => { if (e.target.id === 'th' && !keyed) aimEnd(); });
 // Let go of the Swing slider, and the arrows settle at the closer end
 let settle = 0;
 $('nodes').addEventListener('pointerdown', () => cancelAnimationFrame(settle));
@@ -913,6 +934,21 @@ $('modes').addEventListener('click', e => { const b = e.target.closest('button')
   else { if (hang) { hang = false; prior = null; home(); } const m = b.dataset.t, a = last?.kind === kind && last.mode === m && last.d === JSON.stringify(d) ? last.amt : null, shade = { Bend: 1, Twist: 2 }[m];
     if (STAY.includes(m)) return glide(() => { deform(m, a); if (kind === 'space' && gl) { bare = false; tint = shade; } }); deform(m, a); }      // the same button again picks up where it left off
   draw(); });
+
+// ---- Arrow keys on the drawing ----
+// After a click on the drawing or its buttons, the arrow keys turn the view 15° the same way as dragging, or 90° with Shift.
+let keysOn = false, goal = null;                   // goal: the view that the keys are turning to
+addEventListener('pointerdown', e => { const q = e.target; keysOn = !!q.closest?.('#stage') && !q.closest('#nodes'); if (keysOn && document.activeElement?.closest('#nodes,#menu')) document.activeElement.blur(); else if (q.matches?.('#nodes input')) q.focus({ preventScroll: true }); }, true);      // some browsers don't focus a slider by themselves
+addEventListener('keydown', e => {
+  const way = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!way || !keysOn || tour || locked() || e.ctrlKey || e.altKey || e.metaKey || document.activeElement?.matches('input,select')) return;
+  e.preventDefault(); const from = goal && goal.now[0] === yaw && goal.now[1] === pitch ? goal : { yaw, pitch }, step = e.shiftKey ? Q : Q / 6, tidy = v => Math.abs(v - Math.round(v / (Q / 6)) * Q / 6) < .01 ? Math.round(v / (Q / 6)) * Q / 6 : v;
+  const g = goal = { yaw: tidy(from.yaw + way[0] * step), pitch: Math.max(-Q, Math.min(Q, tidy(from.pitch + way[1] * step))), now: [yaw, pitch] }, a = [yaw, pitch, zoom, ox, oy], b = [g.yaw, g.pitch, zoom, ox, oy];
+  if (g.yaw === yaw && g.pitch === pitch) return;
+  if (close) { home(); b[2] = zoom; b[3] = ox; b[4] = oy; [yaw, pitch, zoom, ox, oy] = a; g.fit = b.slice(2); } else if (from.fit) { b.splice(2, 3, ...from.fit); g.fit = from.fit; }      // leaving the close view down a line element's axis
+  const T = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : e.shiftKey ? 320 : 130; let t0 = 0;
+  const go = t => { if (goal !== g || locked() || g.now[0] !== yaw || g.now[1] !== pitch) { if (goal === g) goal = null; return; } t0 ||= t - 16; const q = Math.min(1, (t - t0) / T), w = q * (2 - q); [yaw, pitch, zoom, ox, oy] = a.map((v, i) => q < 1 ? v + (b[i] - v) * w : b[i]); g.now = [yaw, pitch]; draw(); if (q < 1) requestAnimationFrame(go); else goal = null; };
+  requestAnimationFrame(go);
+});
 
 // ---- Mouse and touch on the drawing ----
 const zoomBy = k => { const z = Math.min(6, Math.max(.4, zoom * k)), q = z / zoom; zoom = z; ox *= q; oy *= q; draw(); };    // about the middle of the drawing
