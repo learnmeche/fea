@@ -59,7 +59,7 @@ input:is([data-n],[data-a],#th){background:linear-gradient(var(--soft),var(--sof
 .full #key{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:auto;margin:0;padding:3px 8px;background:var(--bg);border-radius:8px;white-space:nowrap;pointer-events:none}.full #flag{top:44px;left:8px;z-index:1}.full #zoom{bottom:calc(4px + env(safe-area-inset-bottom))}
 #what{display:none}.full #what{display:block;color:var(--ink);font-style:normal;font-weight:600;font-size:17px;line-height:18px;margin-right:4px}#what i{font-family:Georgia,serif}#what sub{line-height:0}
 .wide.full #key{left:8px;transform:none}#gl2,#plot2{display:none}:is(.touring,.layered) :is(#gl2,#plot2){display:block;position:absolute;left:0;top:0;pointer-events:none}.touring :is(#plot,#gl,#gl2,#plot2){opacity:var(--fade,1)}:is(.touring,.layered) :is(#gl2,#plot2){opacity:calc(var(--fade,1)*var(--mix,1))}.mixing #gl{visibility:hidden}.mixing #gl2{z-index:-1}.ended .triad{display:none}.ended.phone :is(#plot,#gl){opacity:0}.touring #zoom,.touring #nodes{display:none!important}
-#tour{position:absolute;inset:0;z-index:5;zoom:var(--big,1);touch-action:none;user-select:none;-webkit-user-select:none}#explore{margin-left:auto}#tourbar{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom);display:flex;align-items:center;gap:20px;padding:8px 16px 14px;background:var(--bg)}#tourtext{flex:1;text-align:center;font-size:19px;line-height:1.35;text-wrap:balance}
+.touring #stage{overflow:clip}#tour{position:absolute;inset:0;z-index:5;zoom:var(--big,1);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#explore{margin-left:auto}#tourbar{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom);display:flex;align-items:center;gap:20px;padding:8px 16px 14px;background:var(--bg)}#tourtext{flex:1;text-align:center;font-size:19px;line-height:1.35;text-wrap:balance}
 #tour button{height:44px;padding:0 18px;flex:none;transition:background .3s,color .3s}#explore.lit{background:var(--pick);border-color:var(--pick);color:#10131c;font-weight:600}
 #tourend{--t:clamp(34px,min(calc((100dvh/var(--big,1) - 210px)/2),calc((100vw/var(--big,1) - 100px)*.09375)),132px);position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:8px 12px;text-align:center;overflow:auto;animation:appear .5s}#tourend>b{font-size:24px;line-height:1.2}#tour #replay{height:36px;padding:0 20px}
 @keyframes appear{0%{opacity:0;pointer-events:none}99%{pointer-events:none}}.ended #key{display:none}
@@ -152,7 +152,7 @@ let tint = 0, mode = null, amt = [], spin = null, turned = [0, 0, 0], last = nul
 let glow = 1, moving = 0;                       // glow: how far the colors have faded in, 0 to 1. moving: the animation that Example and Reset play
 let yaw, pitch, zoom, ox, oy;                  // the view: angles, zoom, and how far the center has shifted on screen
 const slim = () => ELEMENTS[kind].dofs.length === 1;    // spring and bars, along the x-axis
-const locked = () => flat() || field, focus = () => field ? [hang ? .6 : .55, hang ? -.41 : .36, 0] : ELEMENTS[kind].mid;      // the arrows need a view straight along z
+const locked = () => flat() || field, focus = () => field ? [hang ? .6 : .55, hang ? -.5 : .36, 0] : ELEMENTS[kind].mid;      // the arrows need a view straight along z
 const lift = () => phone && hang && field && !full && !tour ? -20 : 0;      // above the buttons on a phone
 const home = () => { close = false; if (field) { yaw = pitch = ox = 0; oy = lift(); zoom = phone ? hang ? .96 : .95 : hang ? 1.05 : 1.22; return; } yaw = slim() ? -.45 : -.5; pitch = hang ? -.2 : slim() ? .25 : .35; zoom = phone ? { bar: hang ? .9 : 1.05, bar3: hang ? .9 : 1.05, truss: .88, space: .85 }[kind] || 1 : hang ? 1.05 : kind === 'spring' ? 1.1 : slim() || kind === 'space' ? 1.25 : kind === 'truss' ? .88 : 1; ox = 0; oy = hang ? phone ? -24 : -45 : 0; };
 // The view buttons turn one axis straight out of the screen. A hanging bar has x pointing down, so its angles differ.
@@ -382,6 +382,7 @@ function put(pos, idx, mat, extra) {                // add one surface to the 3D
   if (extra?.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(extra.uv, 2));
   const m = new THREE.Mesh(g, mat); things.push(m); scene.add(m); return g;
 }
+const empty = () => { things.forEach(m => { scene.remove(m); if (!m.userData.keep) m.geometry.dispose(); }); things = []; };
 function render() {
   if (!gl) return;
   gl.setPixelRatio(Math.min(2, devicePixelRatio) * big); gl.setSize(W, H, false);
@@ -430,8 +431,8 @@ function round() {                             // bars and truss, with a faint c
   if (!tint && !hang && !field) tube(s => X[0].map((v, i) => v + s * L[i]), () => 0, glass, R * .99);
   if (kind === 'truss' || !hang && !field) return '';
   if (hang) for (const y of field ? [0, FIRST()] : [0]) { const g = new THREE.BoxGeometry(.05, field ? .3 : .4, .4); g.translate(-.026, y, 0); put([...g.attributes.position.array], [...g.index.array], wall).computeVertexNormals(); }
-  const w = P([.12, .07 + 44 / S, 0]), z = P([.12 + (20 + 70 * load) / S, .07 + 44 / S, 0]);
-  return `<g class="axes">${hang && load ? arrow(w, z, '', 'ink') + `<text x="${w[0] + 10}" y="${w[1] - 10}" text-anchor="middle">weight</text>` : ''}${field ? arrows(s => at(s)[0], R) : ''}</g>`;
+  const left1 = (field ? FIRST() - .07 : -.24) - (field ? 44 : 30) / S, w = P([.12, left1, 0]), z = P([.12 + (20 + 70 * load) / S, left1, 0]);      // weight + bar = deformed bar, from left to right
+  return `<g class="axes">${hang && load ? arrow(w, z, '', 'ink') + `<text x="${w[0] - 10}" y="${w[1] - 10}" text-anchor="middle">weight</text>` : ''}${field ? arrows(s => at(s)[0], R) : ''}</g>`;
 }
 // The displacement field. Beside the stretched bar (above it, or to its left when it hangs) are the original bar and a zero axis, with an arrow for how far each stripe has moved: its tail is where the stripe started.
 // The slider swings the arrows from along the bar, where each tip lines up with the stretched bar's stripe, to across it, where the tips trace the displacement field.
@@ -538,26 +539,46 @@ function area() {                              // triangles and rectangles
   return out;
 }
 // Many: one color for each small sphere, from the strain at its center. Few: the strain at every point, so each sphere can show a gradient.
-function dotted(E, each) { const b = E.kept.ballstrue, c = cloud(E, 'centers', () => ({ pts: b.at })), q = colorsOf(c), out = new Float32Array(3 * b.pts.length); for (let k = 0; k < b.pts.length; k++) { const n = 3 * Math.floor(k / each); out[3*k] = q[n]; out[3*k + 1] = q[n + 1]; out[3*k + 2] = q[n + 2]; } return out; }
+// The many small spheres. Each is so small that the element's stretch is the same all over it, so its center's shape functions are enough to move and deform it.
+function beads(E, box) {
+  const b = cloud(E, 'beads', () => ({ pts: centers(E, box) })), count = b.pts.length, m = d.length, Q = 14, R = 10, each = (Q + 1) * (R + 1);
+  if (!E.beads) { const g = new THREE.SphereGeometry(TINY, Q, R), at = (v, n) => new THREE.Float32BufferAttribute(v, n), many = (a, add = 0) => { const out = new (add ? Uint32Array : Float32Array)(a.length * count); for (let k = 0; k < count; k++) for (let i = 0; i < a.length; i++) out[k * a.length + i] = a[i] + k * add; return out; };
+    const all = new THREE.BufferGeometry(); all.setIndex(new THREE.BufferAttribute(many(g.index.array, each), 1)); all.setAttribute('uv', at(many(g.attributes.uv.array), 2));
+    for (const name of ['position', 'normal', 'color']) { const a = at(new Float32Array(3 * each * count), 3); a.usage = THREE.DynamicDrawUsage; all.setAttribute(name, a); }
+    E.beads = { all, r: g.attributes.position.array, n: g.attributes.normal.array }; }
+  const { all, r, n } = E.beads, pos = all.attributes.position, nor = all.attributes.normal, col = all.attributes.color, c = tint ? colorsOf(b) : null;
+  for (let k = 0; k < count; k++) {
+    const o = [0, 1, 2].map(i => { let v = b.pts[k][i]; for (let q = 0; q < m; q++) v += b.N[k*m + q] * d[q][i]; return v; });
+    const F = [0, 1, 2].map(i => [0, 1, 2].map(j => { let v = +(i === j); for (let q = 0; q < m; q++) v += b.G[(k*m + q)*3 + j] * d[q][i]; return v; })), C = [cross(F[1], F[2]), cross(F[2], F[0]), cross(F[0], F[1])];      // C turns the normals
+    for (let v = 0; v < each; v++) { const a = 3*v, z = 3 * (k * each + v), x = r[a], y = r[a + 1], w = r[a + 2], e = n[a], f = n[a + 1], h = n[a + 2];
+      for (let i = 0; i < 3; i++) { pos.array[z + i] = o[i] + F[i][0]*x + F[i][1]*y + F[i][2]*w; nor.array[z + i] = C[i][0]*e + C[i][1]*f + C[i][2]*h; if (c) col.array[z + i] = c[3*k + i]; } }
+  }
+  pos.needsUpdate = nor.needsUpdate = true; if (c) col.needsUpdate = true;
+  const mesh = new THREE.Mesh(all, tint ? tinyPaint : tiny); mesh.frustumCulled = false; mesh.userData.keep = true; things.push(mesh); scene.add(mesh);
+}
 const TINY = .034;                             // radius of the small spheres
 let hidden = [];                               // nodes at the back of a solid, drawn fainter
-function solid() {                             // tetrahedra and bricks
-  const E = ELEMENTS[kind], box = E.solid === 'box', c = E.X.map((_, i) => place(i));
-  if (gl) {
-    const Q = lots ? 14 : 24, R = lots ? 10 : 16, row = Q + 1, each = row * (R + 1);
-    const b = cloud(E, 'balls' + lots, () => {
-      const at = [], g = new THREE.SphereGeometry(lots ? TINY : box ? .05 : .048, Q, R), q = g.attributes.position;
-      if (box) { const [n, m] = lots ? [9, 5] : [5, 3];      // an odd number of rows, so one is on the neutral axis
-        for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) for (let k = 0; k < m; k++) at.push([(i + .5) / n, .6 * (j + .5) / m, -.6 * (k + .5) / m]); }
-      else { const A = [], n = lots ? 8 : 5;
-        for (let i = 0; i < n; i++) for (let j = 0; i + j < n; j++) for (let k = 0; i + j + k < n; k++) A.push([i, j, k, n - 1 - i - j - k].map(v => (v + .6) / (n + 1.4)));
-        for (const a of A) at.push([0, 1, 2].map(i => a.reduce((s, v, k) => s + v * TET[k][i], 0))); }
-      const pts = at.flatMap(o => Array.from({ length: q.count }, (_, k) => [o[0] + q.getX(k), o[1] + q.getY(k), o[2] + q.getZ(k)]));
-      return { at, pts, idx: at.flatMap((_, n) => [...g.index.array].map(i => i + n * each)), uv: at.flatMap(() => [...g.attributes.uv.array]) }; });
-    const g = put(carry(b), b.idx, lots ? (tint ? tinyPaint : tiny) : tint ? ballPaint : ball, { uv: b.uv, color: !tint ? null : lots ? dotted(E, each) : colorsOf(b) }); g.computeVertexNormals();
-    const n = g.attributes.normal; for (let s = 0; s < n.count; s += each) for (let r = 0; r <= R; r++) { const a = s + r * row, z = a + Q, m = [0, 1, 2].map(i => n.array[a*3 + i] + n.array[z*3 + i]), l = Math.hypot(...m) || 1; for (const k of [a, z]) n.setXYZ(k, ...m.map(v => v / l)); }    // no seam where the sphere closes
+function centers(E, box) {                     // of the spheres
+  const at = [];
+  if (box) { const [n, m] = lots ? [9, 5] : [5, 3];      // an odd number of rows, so one is on the neutral axis
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) for (let k = 0; k < m; k++) at.push([(i + .5) / n, .6 * (j + .5) / m, -.6 * (k + .5) / m]); }
+  else { const A = [], n = lots ? 8 : 5;
+    for (let i = 0; i < n; i++) for (let j = 0; i + j < n; j++) for (let k = 0; i + j + k < n; k++) A.push([i, j, k, n - 1 - i - j - k].map(v => (v + .6) / (n + 1.4)));
+    for (const a of A) at.push([0, 1, 2].map(i => a.reduce((s, v, k) => s + v * TET[k][i], 0))); }
+  return at;
+}
+function inside(E) {                           // the spheres, and the see-through faces
+    const box = E.solid === 'box';
+    if (lots) beads(E, box);
+    else { const Q = 24, R = 16, row = Q + 1, each = row * (R + 1);
+      const b = cloud(E, 'balls', () => { const g = new THREE.SphereGeometry(box ? .05 : .048, Q, R), q = g.attributes.position, at = centers(E, box);
+        return { pts: at.flatMap(o => Array.from({ length: q.count }, (_, k) => [o[0] + q.getX(k), o[1] + q.getY(k), o[2] + q.getZ(k)])), idx: at.flatMap((_, n) => [...g.index.array].map(i => i + n * each)), uv: at.flatMap(() => [...g.attributes.uv.array]) }; });
+      const g = put(carry(b), b.idx, tint ? ballPaint : ball, { uv: b.uv, color: tint ? colorsOf(b) : null }); g.computeVertexNormals();
+      const n = g.attributes.normal; for (let s = 0; s < n.count; s += each) for (let r = 0; r <= R; r++) { const a = s + r * row, z = a + Q, m = [0, 1, 2].map(i => n.array[a*3 + i] + n.array[z*3 + i]), l = Math.hypot(...m) || 1; for (const k of [a, z]) n.setXYZ(k, ...m.map(v => v / l)); } }    // no seam where the sphere closes
     E.faces.forEach((f, k) => { const t = cloud(E, 'face' + k, () => tiles(f.map(i => E.X[i]), E.mids ? 12 : box ? 6 : 1)); put(carry(t), t.idx, glass); });
-  }
+}
+function solid() {                             // tetrahedra and bricks
+  const E = ELEMENTS[kind], c = E.X.map((_, i) => place(i)); if (gl) inside(E);
   // An edge is drawn fainter, and so is a node, when every face beside it points away.
   const mean = q => [0, 1, 2].map(i => q.reduce((s, k) => s + c[k][i], 0) / q.length), all = mean(E.X.map((_, i) => i));
   const seen = E.faces.map(f => { const n = cross(less(c[f[1]], c[f[0]]), less(c[f.at(-1)], c[f[0]])); return dot(n, near) * dot(n, less(mean(f), all)) > 0; }), shown = q => E.faces.some((f, i) => seen[i] && q.every(k => f.includes(k)));
@@ -611,7 +632,7 @@ function draw() {
   right = three ? [c, 0, -s] : [1, 0]; up = three ? [-s*sp, cp, -c*sp] : [0, 1];
   if (hang) [right, up] = [right, up].map(v => [-v[1], v[0], v[2]]);     // the x-axis points down
   near = cross(pad(right), pad(up));
-  peak = 0; things.forEach(m => { scene.remove(m); m.geometry.dispose(); }); things = []; ramp = { none: css(three ? 'ball' : 'none'), ten: css('ten'), com: css('com') };
+  peak = 0; empty(); ramp = { none: css(three ? 'ball' : 'none'), ten: css('ten'), com: css('com') };
   if (gl) { for (const m of [glass, ghost, rim]) m.color.setRGB(...css('soft')).convertSRGBToLinear(); for (const m of [ball, tiny, bent3, cap]) m.color.setRGB(...css('ball')).convertSRGBToLinear(); fadeLines((2 * TINY * S * big - 30) / 15); }
   const X = E.X.map(P), moved = d.some(q => q.some(v => v)); let out = ''; hidden = []; arcs = {}; outline = [];
   if ((DRAW[kind] !== round || bare || tint && !hang && !field) && moved) for (const [i, j] of E.edges || [[0, 1]]) out += `<path d="M${X[i]}L${X[j]}" stroke="var(--rule)" stroke-width="2" stroke-dasharray="6 6"/>`;
@@ -782,7 +803,7 @@ const SCENES = [
   { time: 11.5, say: ['A 3-node bar element with a quadratic displacement field, hanging under its own weight.'], go: 'bar3&hang&arrows&color=ex', still: .4, set: () => { pose('bar3', 1); hang = field = true; swing = load = 0; home(); }, move: t => { load = ease(t / .16); d = weight(); swing = 90 * (wave(t, .18, .3) - wave(t, .42, .54)); piece = t < .58 ? null : Math.min(12, 1 + Math.floor((t - .58) / .027)); } },
   { time: 5.5, say: ['A 6-node triangle in shear. Its edges can curve.'], go: 'lst&color=gxy&shear=.15', still: .2, set: () => pose('lst', 3), move: t => wiggle(.25 * Math.sin(4 * Math.PI * ease(t)), 0) },
   { time: 7.5, say: ['The same squeeze on two elements. The Q4’s edges can’t curve, so it shows shear that isn’t there in pure bending.'], go: 'q8&color=gxy&squeeze=.15', still: .5, own: true, set: () => pose('q8', 3), move: t => pair(.15 * (t < .7 ? ease(t / .4) : 1 - .999 * ease((t - .7) / .3))) },
-  { time: 13.5, say: ['A 20-node brick bending, with the strain at points inside it.'], go: 'brick20&color=ex&squeeze=.15&many', still: .68, own: true, set: () => pose('brick20', 1), move: t => { deform('Squeeze', [.15 * keys(t, [[0, 0], [.14, 1], [.29, .15], [.44, 1], [.56, .15], [.68, 1], [.84, -1], [.98, 1]])]); yaw = -.5 + .95 * Math.sin(Math.PI * t); spheres(wave(t, .34, .62)); } }
+  { time: 13.5, say: ['A 20-node brick bending, with the strain at points inside it.'], go: 'brick20&color=ex&squeeze=.15&many', still: .79, own: true, set: () => { pose('brick20', 1); lots = true; draw(); lots = false; }, move: t => { deform('Squeeze', [.15 * keys(t, [[0, 0], [.11, 1], [.28, -1], [.45, 1], [.62, -1], [.79, 1], [.96, -1]])]); yaw = -.5 + .95 * Math.sin(Math.PI * t); spheres(wave(t, .34, .62)); } }
 ];
 $('thumbs').innerHTML = Object.entries(GROUPS).map(([g, list]) => `<section style="--k:${list.length}"><h2>${g}</h2><div role="group" aria-label="${g}">${list.map(k => `<button data-k="${k}"><span><canvas></canvas><svg aria-hidden="true"></svg></span>${ELEMENTS[k].name.replace(' rectangle', '').replace('tetrahedron', 'tet')}</button>`).join('')}</div></section>`).join('');
 function picture(b) {                          // draws one element out of sight and copies it to its button
@@ -805,7 +826,8 @@ function section(m, shade = 1) {                          // the frame as a line
 }
 function spheres(m) {                          // the few spheres fade out while the many fade in
   lots = m >= 1; if (!gl || m <= 0 || m >= 1) { clear(); return draw(); }
-  const c = $('gl2'), g = $('gl'), x = c.getContext('2d'); draw(); c.width = g.width; c.height = g.height; x.globalAlpha = 1 - m; x.drawImage(g, 0, 0); lots = true; draw(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = m; x.drawImage(g, 0, 0); $('stage').classList.add('mixing');
+  const c = $('gl2'), g = $('gl'), x = c.getContext('2d'); draw(); if (c.width !== g.width || c.height !== g.height) { c.width = g.width; c.height = g.height; } x.globalCompositeOperation = 'copy'; x.globalAlpha = 1 - m; x.drawImage(g, 0, 0);
+  lots = true; empty(); inside(ELEMENTS[kind]); render(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = m; x.drawImage(g, 0, 0); $('stage').classList.add('mixing');      // the lines and nodes are already drawn
 }
 function pair(a) {                             // the Q4 and the Q8 together: the Q4 is drawn first and copied to a second layer
   const tall = W < 560, h = H - padB - 44, s = tall ? Math.min((W - 50) / 1.32, (h / 2 - 48) / .74) : Math.min((W / 2 - 50) / 1.32, (h - 60) / .8); zoom = s / (S / zoom);
@@ -816,24 +838,33 @@ function pair(a) {                             // the Q4 and the Q8 together: th
 function measure() {                           // room under the drawing for the scene's longest caption, so that the drawing doesn't shift when the caption changes
   const s = SCENES[tour.k], e = $('tourtext'); if (!s || $('tourbar').hidden) return; tour.room = Math.max(...s.say.map(q => { e.textContent = q; return $('tourbar').getBoundingClientRect().height / big + 6; })); e.textContent = s.say[0];
 }
+const holding = new Set();                      // the fingers or mouse button holding the tour still
 const fade = v => $('stage').style.setProperty('--fade', v);
 function play() {
   if (tour) cancelAnimationFrame(tour.frame); else fill(true); document.documentElement.classList.add('touring'); $('tour').hidden = false; $('tourend').hidden = true; $('tourbar').hidden = false; document.documentElement.classList.remove('ended');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; halt(); tour = { k: -1, t: 0, was: 0, room: 100, frame: 0 }; next();
+  holding.clear(); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; halt(); tour = { k: -1, t: 0, was: 0, room: 100, frame: 0 }; next();
   function next() {
     const s = SCENES[++tour.k]; clear();
     if (!s) { tour.k = SCENES.length - 1; return finish(); }
     $('tourtext').hidden = !s.say[0]; tour.t = 0; fade(0); measure(); s.set(); draw(); tour.frame = requestAnimationFrame(step);
   }
   function step(now) {                         // counts only the time that the page is showing
-    const s = SCENES[tour.k]; tour.t += Math.min(.1, tour.was ? (now - tour.was) / 1000 : 0); tour.was = now; if (tour.t >= s.time) return next();
+    const s = SCENES[tour.k]; if (holding.size) { tour.was = now; tour.frame = requestAnimationFrame(step); return; }
+    tour.t += Math.min(.1, tour.was ? (now - tour.was) / 1000 : 0); tour.was = now; if (tour.t >= s.time) return next();
     const t = calm ? s.still : tour.t / s.time, say = s.say[+(t > s.next)]; if ($('tourtext').textContent !== say) $('tourtext').textContent = say; s.move(t); if (!s.own) draw(); fade(Math.min(1, tour.t / .4, (s.time - tour.t) / .4)); tour.frame = requestAnimationFrame(step);
   }
 }
 function stop() { cancelAnimationFrame(tour.frame); tour = null; clear(); $('tour').hidden = true; document.documentElement.classList.remove('touring', 'ended'); fade(1); mode = null; show(kind); fill(false); }
 const explore = () => { const go = SCENES[tour.k].go; stop(); location.hash = go; visit(); };      // opens the scene that was playing, with all the controls
-$('explore').addEventListener('click', explore); $('thumbs').addEventListener('click', e => { const k = e.target.closest('button')?.dataset.k; if (k) { const [color, move, line1] = SMALL[k]; stop(); show(k); bare = !!line1; tint = gl ? color : 0; move(); draw(); location.hash = k; } });      // the same shape, color and view as the picture $('replay').addEventListener('click', play);
-let lit = 0; $('tour').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; clearTimeout(lit); $('explore').classList.add('lit'); lit = setTimeout(() => $('explore').classList.remove('lit'), 1000); });      // a stray touch only points out the button
+$('explore').addEventListener('click', explore); $('thumbs').addEventListener('click', e => { const k = e.target.closest('button')?.dataset.k; if (k) { const [color, move, line1] = SMALL[k]; stop(); show(k); bare = !!line1; tint = gl ? color : 0; move(); draw(); location.hash = k; } });      // the same shape, color and view as the picture
+$('replay').addEventListener('click', play);
+// Pressing anywhere else holds the tour still, and letting go carries on from there. A quick touch also points out the button.
+let lit = 0, since = 0; const free = e => { if (!holding.delete(e.pointerId) || holding.size || e.timeStamp - since > 300) return; clearTimeout(lit); $('explore').classList.add('lit'); lit = setTimeout(() => $('explore').classList.remove('lit'), 1000); };
+$('tour').addEventListener('pointerdown', e => { if (e.button || e.target.closest('button') || !$('tourend').hidden) return; if (!holding.size) since = e.timeStamp; holding.add(e.pointerId); });
+for (const name of ['pointerup', 'pointercancel']) addEventListener(name, free);
+for (const name of ['blur', 'pagehide']) addEventListener(name, () => holding.clear()); document.addEventListener('visibilitychange', () => holding.clear());
+$('tour').addEventListener('contextmenu', e => e.preventDefault());
+$('tour').addEventListener('touchstart', e => { if (!e.target.closest('button') && $('tourend').hidden) e.preventDefault(); }, { passive: false });      // no magnifier or menu from a long press
 addEventListener('keydown', e => { if (e.key === 'Escape' && tour) explore(); });
 
 // Links can open an element already set up, such as #beam&color=ex&v2=.2&full
